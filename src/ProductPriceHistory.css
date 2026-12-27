@@ -1,0 +1,244 @@
+.product-price-history-control {
+  margin: 10px 0 0;
+}
+
+.product-price-history-toggle {
+  display: inline-flex;
+  width: auto;
+  min-height: 28px;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  border: 1px solid #e2e7ed;
+  border-radius: 6px;
+  background: #fff;
+  color: #42566e;
+  cursor: pointer;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+  transition: border-color .16s ease, color .16s ease, background-color .16s ease;
+}
+
+.product-price-history-toggle:hover {
+  border-color: #cbd5e0;
+  background: #fbfcfd;
+  color: #173858;
+}
+
+.product-price-history-toggle:focus-visible {
+  outline: 3px solid rgba(40, 117, 184, .25);
+  outline-offset: 2px;
+}
+
+.product-price-history-toggle svg {
+  width: 13px;
+  height: 13px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.4;
+}
+
+.product-price-history {
+  min-width: 0;
+  margin: 22px 0;
+  padding: 18px;
+  border: 1px solid #e7ebf1;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 8px 24px rgba(11, 31, 58, .035);
+}
+
+.product-price-history-heading,
+.product-price-history-summary,
+.product-price-history-summary > div,
+.product-price-history-filters {
+  display: flex;
+  align-items: center;
+}
+
+.product-price-history-heading {
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.product-price-history-heading .eyebrow {
+  color: #9a782f;
+}
+
+.product-price-history-heading h2 {
+  margin: 4px 0 0;
+  color: #0b1f3a;
+  font-family: 'Manrope', sans-serif;
+  font-size: 18px;
+  letter-spacing: -.025em;
+}
+
+.product-price-history-current {
+  display: grid;
+  gap: 3px;
+  color: #687486;
+  font-size: 10px;
+  text-align: right;
+}
+
+.product-price-history-current strong {
+  color: #0b1f3a;
+  font-size: 15px;
+}
+
+.product-price-history-summary {
+  gap: 28px;
+  margin: 18px 0;
+}
+
+.product-price-history-summary > div {
+  align-items: flex-start;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.product-price-history-summary dt {
+  color: #778395;
+  font-size: 10px;
+}
+
+.product-price-history-summary dd {
+  margin: 0;
+  color: #173858;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.product-price-history-filters {
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-bottom: 6px;
+}
+
+.product-price-history-filters button {
+  min-height: 31px;
+  padding: 0 11px;
+  border: 1px solid #e4e9ef;
+  border-radius: 6px;
+  background: #fff;
+  color: #687486;
+  cursor: pointer;
+  font: inherit;
+  font-size: 10px;
+  transition: background-color .16s ease, border-color .16s ease, color .16s ease;
+}
+
+.product-price-history-filters button:hover,
+.product-price-history-filters button.is-active {
+  border-color: #173858;
+  background: #173858;
+  color: #fff;
+}
+
+.product-price-history-filters button:focus-visible,
+.product-price-chart-point:focus-visible {
+  outline: 3px solid rgba(40, 117, 184, .35);
+  outline-offset: 2px;
+}
+
+.product-price-chart-wrap {
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.product-price-chart {
+  display: block;
+  width: 100%;
+  min-height: 150px;
+  overflow: visible;
+}
+
+.product-price-chart-grid {
+  stroke: #edf0f4;
+  stroke-dasharray: 3 5;
+  stroke-width: 1;
+}
+
+.product-price-chart-axis,
+.product-price-chart-date {
+  fill: #8a95a4;
+  font-family: inherit;
+  font-size: 10px;
+}
+
+.product-price-chart-line {
+  fill: none;
+  stroke: #b78b27;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 3;
+  vector-effect: non-scaling-stroke;
+}
+
+.product-price-chart-point {
+  fill: #fff;
+  stroke: #b78b27;
+  stroke-width: 3;
+  cursor: crosshair;
+  vector-effect: non-scaling-stroke;
+}
+
+.product-price-chart-point.is-active {
+  fill: #b78b27;
+  stroke: #fff;
+  stroke-width: 2;
+}
+
+.product-price-chart-tooltip rect {
+  fill: #0b1f3a;
+  opacity: .96;
+}
+
+.product-price-chart-tooltip text {
+  fill: #fff;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 650;
+}
+
+.product-price-history-empty {
+  margin: 16px 0 2px;
+  padding: 19px 12px;
+  border-radius: 7px;
+  background: #f7f8fa;
+  color: #687486;
+  font-size: 11px;
+  line-height: 1.6;
+  text-align: center;
+}
+
+@media (max-width: 520px) {
+  .product-price-history {
+    margin: 18px 0;
+    padding: 14px 12px;
+  }
+
+  .product-price-history-summary {
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .product-price-history-summary dt {
+    font-size: 9px;
+  }
+
+  .product-price-history-summary dd {
+    font-size: 10px;
+  }
+
+  .product-price-chart-axis,
+  .product-price-chart-date {
+    font-size: 9px;
+  }
+}

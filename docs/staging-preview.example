@@ -1,0 +1,22 @@
+# Offline fixture only. Replace examples in Vercel Preview settings before use.
+NODE_ENV=production
+VERCEL_ENV=preview
+UVS_PROCESS_ROLE=api
+VITE_API_URL=/api
+FRONTEND_URL=https://store.example.invalid
+PUBLIC_SITE_URL=https://store.example.invalid
+DATABASE_URL=postgresql://postgres:fixture@db.pivuggvhevmyyutifagx.supabase.co:5432/postgres
+AUTH_JWT_SECRET=fixture-only-never-use-for-real-authentication
+PAYMENT_MODE=razorpay
+RAZORPAY_ENV=test
+RAZORPAY_CAPTURE_MODE=automatic
+RAZORPAY_TEST_KEY_ID=rzp_test_fixture
+RAZORPAY_TEST_KEY_SECRET=fixture-only-test-credential
+RAZORPAY_TEST_WEBHOOK_SECRET=fixture-only-independent-signing-value
+SHIPPING_MODE=mock
+ALLOW_PREVIEW_MOCK_SHIPPING=true
+EMAIL_MODE=mock
+MEDIA_STORAGE_PROVIDER=supabase
+SUPABASE_URL=https://pivuggvhevmyyutifagx.supabase.co
+SUPABASE_MEDIA_BUCKET=staging-media
+SUPABASE_SERVICE_ROLE_KEY=fixture-only-storage

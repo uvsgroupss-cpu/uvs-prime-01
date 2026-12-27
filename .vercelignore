@@ -1,0 +1,14 @@
+.env
+.env.*
+.local-dev/
+**/*.local
+test-results/
+playwright-report/
+email-previews/
+*.log
+*.dump
+*.backup
+*.zip
+dist/
+account-preview.html
+checkout-preview.html

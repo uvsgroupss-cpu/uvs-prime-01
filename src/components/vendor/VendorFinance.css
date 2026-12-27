@@ -1,0 +1,141 @@
+.vendor-finance-page {
+  max-width: 1280px;
+  min-height: 65vh;
+  margin: 0 auto;
+  padding: 48px 24px 72px;
+  color: #292720;
+}
+
+.vendor-finance-header,
+.vendor-finance-section-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.vendor-finance-header {
+  margin-bottom: 28px;
+}
+
+.vendor-finance-eyebrow {
+  color: #806b4e;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+.vendor-finance-header h1,
+.vendor-finance-section-heading h2 {
+  margin: 10px 0;
+}
+
+.vendor-finance-header p {
+  margin: 0;
+  color: #68645d;
+}
+
+.vendor-finance-button {
+  min-height: 40px;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 8px;
+  background: #34312c;
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+
+.vendor-finance-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.vendor-finance-error,
+.vendor-finance-empty {
+  padding: 14px 16px;
+  border-radius: 8px;
+}
+
+.vendor-finance-error {
+  background: #fff0ed;
+  color: #8d2b1d;
+}
+
+.vendor-finance-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 32px;
+}
+
+.vendor-finance-summary article,
+.vendor-finance-history {
+  padding: 22px;
+  border: 1px solid #e8e4de;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.vendor-finance-summary article span {
+  display: block;
+  color: #68645d;
+}
+
+.vendor-finance-summary article strong {
+  display: block;
+  margin-top: 12px;
+  font-size: clamp(1.3rem, 3vw, 1.8rem);
+}
+
+.vendor-finance-history h2 {
+  margin-bottom: 18px;
+}
+
+.vendor-finance-empty {
+  background: #f7f6f3;
+  color: #68645d;
+}
+
+.vendor-finance-table-wrap {
+  overflow-x: auto;
+}
+
+.vendor-finance-table {
+  width: 100%;
+  min-width: 640px;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.vendor-finance-table th,
+.vendor-finance-table td {
+  padding: 13px;
+  border-bottom: 1px solid #eeebe6;
+}
+
+.vendor-finance-table th {
+  color: #68645d;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+}
+
+.vendor-finance-status {
+  font-weight: 700;
+}
+
+.vendor-finance-status-paid {
+  color: #315232;
+}
+
+@media (max-width: 700px) {
+  .vendor-finance-header,
+  .vendor-finance-section-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .vendor-finance-summary {
+    grid-template-columns: 1fr;
+  }
+}

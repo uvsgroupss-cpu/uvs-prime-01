@@ -1,0 +1,1 @@
+ALTER TYPE "VendorPayoutStatus" ADD VALUE 'APPROVED';

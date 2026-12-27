@@ -1,0 +1,10 @@
+{
+  "regions": [
+    "dub1"
+  ],
+  "functions": {
+    "api/razorpay-webhook.js": {
+      "maxDuration": 15
+    }
+  }
+}

@@ -1,0 +1,62 @@
+.admin-shipping-policy-card {
+  margin-bottom: 20px;
+}
+
+.admin-shipping-policy-card > form {
+  display: grid;
+  gap: 16px;
+}
+
+.admin-shipping-override {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  color: #344256;
+  line-height: 1.5;
+}
+
+.admin-shipping-rule-list {
+  display: grid;
+  gap: 14px;
+}
+
+.admin-shipping-rule {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid #dce5ef;
+  border-radius: 10px;
+}
+
+.admin-shipping-rule legend {
+  padding: 0 8px;
+  color: #0b1f3a;
+  font-weight: 700;
+}
+
+.admin-shipping-rule label {
+  display: grid;
+  gap: 6px;
+  color: #475569;
+  font-size: 12px;
+}
+
+.admin-shipping-rule input {
+  min-width: 0;
+  padding: 9px 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+}
+
+.admin-shipping-rule input[type='checkbox'] {
+  width: auto;
+}
+
+.admin-shipping-rule-remove {
+  justify-self: start;
+  border: 0;
+  background: none;
+  color: #b42318;
+  cursor: pointer;
+}

@@ -1,0 +1,69 @@
+.vendor-shipping-form {
+  display: grid;
+  gap: 16px;
+}
+
+.vendor-shipping-note,
+.vendor-shipping-notice {
+  margin: 0;
+  color: #64748b;
+  line-height: 1.6;
+}
+
+.vendor-shipping-rule {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 14px;
+  padding: 18px;
+  border: 1px solid #dce5ef;
+  border-radius: 12px;
+}
+
+.vendor-shipping-rule legend {
+  padding: 0 8px;
+  color: #0b1f3a;
+  font-weight: 700;
+}
+
+.vendor-shipping-rule label {
+  display: grid;
+  gap: 6px;
+  color: #475569;
+  font-size: 13px;
+}
+
+.vendor-shipping-rule input {
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+}
+
+.vendor-shipping-remove {
+  justify-self: start;
+  border: 0;
+  background: none;
+  color: #b42318;
+  cursor: pointer;
+}
+
+.vendor-shipping-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.vendor-shipping-save {
+  margin-left: auto;
+}
+
+.vendor-shipping-notice {
+  margin-bottom: 16px;
+  color: #087443;
+}
+
+@media (max-width: 600px) {
+  .vendor-shipping-save {
+    margin-left: 0;
+  }
+}

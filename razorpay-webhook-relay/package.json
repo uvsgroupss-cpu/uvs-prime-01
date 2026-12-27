@@ -1,0 +1,14 @@
+{
+  "name": "uvs-prime-razorpay-test-webhook-relay",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test relay.test.js"
+  },
+  "dependencies": {
+    "@vercel/oidc": "6.0.6"
+  }
+}

@@ -1,0 +1,122 @@
+.admin-thumbnail-control {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.admin-thumbnail-label {
+  color: #334155;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.admin-thumbnail-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.admin-thumbnail-preview {
+  width: 64px;
+  height: 64px;
+  display: grid;
+  flex: 0 0 64px;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  background: #f1f5f9;
+  color: #94a3b8;
+  font-size: 25px;
+}
+
+.admin-thumbnail-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.admin-thumbnail-actions {
+  display: flex;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 7px 10px;
+}
+
+.admin-thumbnail-file-input {
+  display: none !important;
+}
+
+.admin-thumbnail-actions button {
+  min-height: 34px;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  padding: 7px 11px;
+  background: #fff;
+  color: #334155;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.admin-thumbnail-actions .admin-thumbnail-upload-button {
+  border-color: #2563eb;
+  background: #2563eb;
+  color: #fff;
+}
+
+.admin-thumbnail-actions .admin-thumbnail-upload-button:hover:not(:disabled) {
+  border-color: #1d4ed8;
+  background: #1d4ed8;
+}
+
+.admin-thumbnail-actions .admin-thumbnail-remove-button {
+  border-color: #fecaca;
+  color: #b91c1c;
+}
+
+.admin-thumbnail-actions .admin-thumbnail-remove-button:hover:not(:disabled) {
+  background: #fef2f2;
+}
+
+.admin-thumbnail-actions .admin-thumbnail-url-toggle {
+  flex-basis: 100%;
+  min-height: auto;
+  justify-self: start;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: #2563eb;
+  text-align: left;
+  font-size: 11px;
+}
+
+.admin-thumbnail-url-input {
+  width: 100%;
+  min-height: 38px;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  padding: 8px 10px;
+  font: inherit;
+  font-size: 12px;
+}
+
+.admin-thumbnail-help {
+  color: #64748b;
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.admin-thumbnail-error {
+  margin: 0;
+  color: #b91c1c;
+  font-size: 12px;
+}
+
+.admin-thumbnail-actions button:focus-visible,
+.admin-thumbnail-url-toggle:focus-visible,
+.admin-thumbnail-url-input:focus-visible {
+  outline: 3px solid rgba(37, 99, 235, .25);
+  outline-offset: 2px;
+}

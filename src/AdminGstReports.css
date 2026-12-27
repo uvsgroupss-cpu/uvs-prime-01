@@ -1,0 +1,225 @@
+.admin-gst-report {
+  display: grid;
+  gap: 16px;
+}
+
+.admin-gst-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px;
+  padding: 14px 16px;
+  border: 1px solid #e7ebf1;
+  border-radius: 10px;
+  background: #fff;
+}
+
+.admin-gst-toolbar > label,
+.admin-gst-date-range label {
+  display: grid;
+  gap: 6px;
+  color: #718096;
+  font-size: 9px;
+}
+
+.admin-gst-toolbar select,
+.admin-gst-toolbar input {
+  min-height: 36px;
+  min-width: 130px;
+  padding: 0 10px;
+  border: 1px solid #dfe5ed;
+  border-radius: 7px;
+  background: #fff;
+  color: #263b55;
+  font: inherit;
+  font-size: 10px;
+}
+
+.admin-gst-date-range {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.admin-gst-toolbar > .admin-product-button {
+  min-height: 36px;
+}
+
+.admin-gst-period {
+  margin: 0 0 9px auto;
+  color: #8290a2;
+  font-size: 9px;
+}
+
+.admin-gst-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.admin-gst-metric {
+  min-width: 0;
+  min-height: 91px;
+  display: grid;
+  align-content: start;
+  gap: 7px;
+  padding: 15px;
+  border: 1px solid #e7ebf1;
+  border-radius: 10px;
+  background: #fff;
+}
+
+.admin-gst-metric > span {
+  color: #78869a;
+  font-size: 10px;
+}
+
+.admin-gst-metric strong {
+  overflow-wrap: anywhere;
+  color: #192d46;
+  font-size: 18px;
+  font-weight: 650;
+}
+
+.admin-gst-metric small {
+  color: #8290a2;
+  font-size: 9px;
+}
+
+.admin-gst-notice,
+.admin-gst-limitations,
+.admin-gst-feedback,
+.admin-gst-error {
+  padding: 14px 16px;
+  border: 1px solid #e7ebf1;
+  border-radius: 10px;
+  background: #fff;
+  color: #65758a;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.admin-gst-notice strong {
+  color: #263b55;
+}
+
+.admin-gst-notice p {
+  margin: 5px 0 0;
+}
+
+.admin-gst-error {
+  border-color: #f0d3d3;
+  color: #a43c3c;
+}
+
+.admin-gst-table-wrap {
+  overflow: auto;
+  border: 1px solid #e7ebf1;
+  border-radius: 10px;
+  background: #fff;
+}
+
+.admin-gst-table {
+  width: 100%;
+  min-width: 1780px;
+  border-collapse: collapse;
+  color: #40536b;
+  font-size: 10px;
+}
+
+.admin-gst-table th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 11px 10px;
+  background: #f5f8fb;
+  color: #607188;
+  font-size: 9px;
+  font-weight: 600;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.admin-gst-table td {
+  padding: 11px 10px;
+  border-top: 1px solid #edf0f4;
+  vertical-align: top;
+  white-space: nowrap;
+}
+
+.admin-gst-table td strong {
+  display: block;
+  color: #263b55;
+}
+
+.admin-gst-table td small {
+  display: block;
+  max-width: 210px;
+  margin-top: 4px;
+  overflow: hidden;
+  color: #8290a2;
+  font-size: 9px;
+  text-overflow: ellipsis;
+}
+
+.admin-gst-empty,
+.admin-gst-feedback {
+  padding: 26px 16px;
+  text-align: center;
+}
+
+.admin-gst-limitations summary {
+  color: #40536b;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.admin-gst-limitations ul {
+  display: grid;
+  gap: 6px;
+  margin: 10px 0 0;
+  padding-left: 19px;
+}
+
+.admin-gst-report.is-refreshing .admin-gst-metrics,
+.admin-gst-report.is-refreshing .admin-gst-table-wrap {
+  opacity: 0.65;
+}
+
+@media (max-width: 920px) {
+  .admin-gst-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .admin-gst-period {
+    margin-left: 0;
+  }
+}
+
+@media (max-width: 580px) {
+  .admin-gst-toolbar {
+    align-items: stretch;
+  }
+
+  .admin-gst-toolbar > label,
+  .admin-gst-toolbar > .admin-product-button {
+    width: 100%;
+  }
+
+  .admin-gst-toolbar select,
+  .admin-gst-toolbar input {
+    width: 100%;
+  }
+
+  .admin-gst-date-range {
+    width: 100%;
+  }
+
+  .admin-gst-date-range label {
+    flex: 1 1 130px;
+  }
+
+  .admin-gst-metrics {
+    grid-template-columns: 1fr;
+  }
+}

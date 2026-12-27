@@ -1,0 +1,683 @@
+.admin-app {
+  --admin-color-navy: #0b1f3a;
+  --admin-color-blue: #2563eb;
+  --admin-color-gold: #c9a227;
+  --admin-color-background: #f8fafc;
+  --admin-color-neutral: #f1f5f9;
+  --admin-color-surface: #fff;
+  --admin-color-text: #0b1f3a;
+  --admin-color-muted: #64748b;
+  --admin-color-border: #e2e8f0;
+  --admin-color-focus: rgba(37, 99, 235, .4);
+
+  --admin-font-family: 'Inter', sans-serif;
+  --admin-font-size-base: 0.875rem;
+  --admin-type-page-title: clamp(2rem, 1.75rem + 1.2vw, 2.375rem);
+  --admin-type-section-title: clamp(1.375rem, 1.2rem + .5vw, 1.75rem);
+  --admin-type-card-value: clamp(1.75rem, 1.5rem + 1vw, 2.25rem);
+  --admin-type-body: 0.875rem;
+  --admin-type-control: 0.875rem;
+  --admin-type-label: 0.8125rem;
+  --admin-type-caption: 0.75rem;
+  --type-control: var(--admin-type-control);
+  --type-caption: var(--admin-type-caption);
+
+  --admin-font-weight-regular: 400;
+  --admin-font-weight-medium: 500;
+  --admin-font-weight-semibold: 600;
+  --admin-font-weight-bold: 700;
+
+  --admin-space-1: 0.25rem;
+  --admin-space-2: 0.5rem;
+  --admin-space-3: 0.75rem;
+  --admin-space-4: 1rem;
+  --admin-space-5: 1.25rem;
+  --admin-space-6: 1.5rem;
+  --admin-space-8: 2rem;
+  --admin-radius-sm: 0.5rem;
+  --admin-radius-control: 0.625rem;
+  --admin-radius-card: 0.875rem;
+  --admin-radius-lg: 1rem;
+  --admin-radius-pill: 999px;
+  --admin-shadow-card: 0 4px 16px rgba(11, 31, 58, .045);
+  --admin-shadow-raised: 0 10px 28px rgba(11, 31, 58, .09);
+
+  font-family: var(--admin-font-family);
+  font-size: var(--admin-type-body);
+  line-height: 1.5;
+  color: var(--admin-color-text);
+  background-color: var(--admin-color-background);
+}
+
+.admin-app :where(button, input, select, textarea) {
+  font-family: inherit;
+}
+
+.admin-app :is(.admin-analytics-toolbar, .admin-analytics-panel, .admin-coupon-form, .admin-order-panel, .admin-customer-panel, .admin-settings-card, .admin-product-table-wrap, .admin-order-table-wrap, .admin-customer-table-wrap, .admin-customer-order-wrap, .admin-category-table-wrap, .admin-coupon-table-wrap) {
+  border-color: var(--admin-color-border);
+  border-radius: var(--admin-radius-card);
+  box-shadow: var(--admin-shadow-card);
+}
+
+.admin-app :is(.admin-analytics-metric, .admin-customer-stats article) {
+  position: relative;
+  overflow: hidden;
+  border-color: var(--admin-color-border);
+  border-radius: 12px;
+  box-shadow: 0 4px 14px rgba(11, 31, 58, .035);
+}
+
+.admin-app .admin-analytics-metric {
+  min-height: 112px;
+  padding: 18px;
+}
+
+.admin-app .admin-analytics-metric-mark {
+  width: 4px;
+  height: auto;
+  flex-basis: 4px;
+  align-self: stretch;
+  margin: -18px 4px -18px -18px;
+  border-radius: 0;
+  background: var(--admin-color-blue);
+}
+
+.admin-app .admin-analytics-metric-mark.is-green { background: #16805a; }
+.admin-app .admin-analytics-metric-mark.is-gold { background: var(--admin-color-gold); }
+.admin-app .admin-analytics-metric-mark.is-navy { background: var(--admin-color-navy); }
+.admin-app .admin-analytics-metric-mark.is-violet { background: #7451a6; }
+.admin-app .admin-analytics-metric-mark.is-red { background: #c2413a; }
+
+.admin-app .admin-analytics-metric > div > span,
+.admin-app .admin-analytics-status-list li,
+.admin-app .admin-analytics-detail-grid dt,
+.admin-app .admin-analytics-table td,
+.admin-app :is(.admin-product-table, .admin-order-table, .admin-customer-table, .admin-customer-order-table, .admin-category-table, .admin-coupon-table) td {
+  color: var(--admin-color-muted);
+  font-size: 0.8125rem;
+}
+
+.admin-app .admin-analytics-metric strong {
+  color: var(--admin-color-navy);
+  font-size: var(--admin-type-card-value);
+}
+
+.admin-app :is(.admin-analytics-metric small, .admin-analytics-period, .admin-analytics-legend, .admin-analytics-table th, .admin-analytics-status-list strong, .admin-analytics-detail-grid dt, .admin-analytics-note, .admin-analytics-threshold, .admin-analytics-feedback, .admin-analytics-empty, .admin-analytics-inline-error) {
+  font-size: 0.75rem;
+}
+
+.admin-app :is(.admin-analytics-panel-heading h2, .admin-customer-panel-heading h3, .admin-order-panel-heading h3, .admin-settings-card-heading h2) {
+  color: var(--admin-color-navy);
+  font-size: 1rem;
+}
+
+.admin-app :is(.admin-category-table, .admin-coupon-table, .admin-customer-table, .admin-customer-order-table, .admin-product-table, .admin-order-table, .admin-analytics-table) {
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.admin-app :is(.admin-category-table, .admin-coupon-table, .admin-customer-table, .admin-customer-order-table, .admin-product-table, .admin-order-table, .admin-analytics-table) thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding-top: 13px;
+  padding-bottom: 13px;
+  border-bottom: 1px solid var(--admin-color-border);
+  background: #f8fafc;
+  color: #475569;
+  font-size: 0.75rem;
+  letter-spacing: .045em;
+}
+
+.admin-app :is(.admin-category-table, .admin-coupon-table, .admin-customer-table, .admin-customer-order-table, .admin-product-table, .admin-order-table, .admin-analytics-table) tbody td {
+  padding-top: 13px;
+  padding-bottom: 13px;
+  border-color: #edf1f5;
+  font-size: 0.8125rem;
+}
+
+.admin-app :is(.admin-category-table, .admin-coupon-table, .admin-customer-table, .admin-customer-order-table, .admin-product-table, .admin-order-table, .admin-analytics-table) tbody tr:nth-child(even) {
+  background: #fbfcfe;
+}
+
+.admin-app :is(.admin-category-table, .admin-coupon-table, .admin-customer-table, .admin-customer-order-table, .admin-product-table, .admin-order-table, .admin-analytics-table) tbody tr:hover {
+  background: #f1f6fc;
+}
+
+.admin-app :is(.admin-categories-filters, .admin-coupons-filters, .admin-customers-toolbar, .admin-products-filters, .admin-orders-filters, .admin-analytics-toolbar) :is(input, select),
+.admin-app :is(.admin-product-field, .admin-coupon-field, .admin-settings-fields, .admin-password-fields) :is(input, select, textarea) {
+  min-height: 42px;
+  border-color: var(--admin-color-border);
+  border-radius: 9px;
+  color: var(--admin-color-text);
+  font-size: var(--admin-type-control);
+  transition: border-color .16s ease, box-shadow .16s ease;
+}
+
+.admin-app :is(.admin-categories-filters, .admin-coupons-filters, .admin-customers-toolbar, .admin-products-filters, .admin-orders-filters, .admin-analytics-toolbar) :is(input, select):focus,
+.admin-app :is(.admin-product-field, .admin-coupon-field, .admin-settings-fields, .admin-password-fields) :is(input, select, textarea):focus {
+  border-color: var(--admin-color-blue);
+  outline: 2px solid var(--admin-color-blue);
+  outline-offset: 1px;
+  box-shadow: 0 0 0 4px rgba(37, 99, 235, .12);
+}
+
+.admin-app :is(.admin-categories-filters label, .admin-coupons-filters label, .admin-product-field, .admin-coupon-field, .admin-settings-fields label, .admin-password-field, .admin-analytics-range, .admin-analytics-custom label) {
+  color: #334155;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.admin-app :is(.admin-category-table small, .admin-category-slug, .admin-coupon-subtext, .admin-customer-identity small, .admin-order-customer small, .admin-product-identity small, .admin-product-original-price, .admin-settings-helper, .admin-settings-fields small, .admin-password-policy, .admin-password-field small, .admin-order-facts dt, .admin-customer-facts dt, .admin-analytics-note) {
+  color: var(--admin-color-muted);
+  font-size: 0.75rem;
+}
+
+.admin-app :is(.admin-product-status, .admin-product-featured, .admin-order-badge, .admin-settings-source) {
+  border: 1px solid rgba(100, 116, 139, .14);
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 650;
+}
+
+.admin-app :is(.admin-analytics-feedback, .admin-analytics-empty, .admin-product-feedback) {
+  font-size: 0.875rem;
+}
+
+.admin-app :is(p, td, dd, label, .admin-eyebrow, small, th, dt, .admin-nav-label, .admin-dashboard-date, .admin-section-count, .admin-orders-table, .admin-stock-note, .admin-topbar-profile, .admin-secure-label) {
+  line-height: 1.5;
+}
+
+.admin-app :is(p:not(.admin-eyebrow), td, dd, label, .admin-product-feedback, .admin-product-pagination, .admin-orders-table, .admin-stock-note, .admin-order-facts dd, .admin-customer-facts dd) {
+  font-size: 0.8125rem;
+}
+
+.admin-app :is(small, .admin-eyebrow, th, dt, .admin-nav-label, .admin-dashboard-date, .admin-section-count, .admin-order-detail-heading .admin-eyebrow, .admin-settings-source) {
+  font-size: 0.75rem;
+}
+
+.admin-app :is(button, input, select, textarea) {
+  font-size: 0.8125rem;
+}
+
+.admin-app :is(button, input, select, textarea):focus-visible {
+  outline: 2px solid var(--admin-color-blue);
+  outline-offset: 2px;
+}
+
+.admin-app .admin-analytics-axis-label {
+  font-size: 12px;
+}
+
+.admin-app :is(.admin-product-feedback, .admin-settings-feedback, .admin-analytics-inline-error) {
+  border-radius: 10px;
+  line-height: 1.55;
+}
+
+.admin-app :is(.admin-settings-feedback.is-success, .admin-analytics-feedback.is-error, .admin-product-feedback.is-error) {
+  padding: 13px 16px;
+}
+
+@media (max-width: 640px) {
+  .admin-app .admin-analytics-metric {
+    min-height: 100px;
+    padding: 14px;
+  }
+
+  .admin-app .admin-analytics-metric-mark {
+    margin: -14px 2px -14px -14px;
+  }
+
+  .admin-app :is(.admin-settings-card, .admin-analytics-panel, .admin-order-panel, .admin-customer-panel, .admin-coupon-form) {
+    padding: 16px;
+  }
+
+  .admin-app :is(.admin-categories-filters, .admin-coupons-filters, .admin-products-filters, .admin-orders-filters) {
+    min-width: 0;
+  }
+}
+
+.admin-app :is(.admin-data-card, .admin-product-builder-card, .admin-product-type-selector, .admin-order-panel, .admin-customer-panel, .admin-settings-card, .admin-analytics-panel) {
+  border-color: var(--admin-color-border);
+  border-radius: var(--admin-radius-card);
+  box-shadow: var(--admin-shadow-card);
+}
+
+.admin-app {
+  background:
+    radial-gradient(ellipse at 82% 0, rgba(37, 99, 235, .045), transparent 34rem),
+    var(--admin-color-background);
+}
+
+.admin-app .admin-sidebar {
+  border-right: 1px solid rgba(202, 219, 239, .12);
+  background: linear-gradient(180deg, var(--admin-color-navy) 0%, #07172b 100%);
+  box-shadow: 12px 0 30px rgba(12, 30, 52, .12);
+}
+
+.admin-app .admin-nav-group {
+  gap: 3px;
+}
+
+.admin-app .admin-nav-group-label {
+  min-height: 38px;
+  color: #aebed1;
+  font-size: .7rem;
+  font-weight: 700;
+  letter-spacing: .075em;
+  text-transform: uppercase;
+}
+
+.admin-app .admin-nav-item,
+.admin-app .admin-nav-child {
+  border: 1px solid transparent;
+  border-radius: 10px;
+}
+
+.admin-app .admin-nav-child {
+  width: calc(100% - 12px);
+  min-height: 38px;
+  margin-left: 12px;
+  padding-left: 11px;
+  gap: 10px;
+}
+
+@media (max-width: 760px) {
+  .admin-app .admin-nav-child {
+    min-height: 44px;
+  }
+}
+
+.admin-app .admin-nav-icon {
+  display: grid;
+  flex: 0 0 19px;
+  place-items: center;
+  color: #aebdd0;
+}
+
+.admin-app .admin-nav-icon svg {
+  display: block;
+  width: 17px;
+  height: 17px;
+}
+
+.admin-app .admin-nav-item.is-current {
+  border-color: rgba(192, 211, 235, .16);
+  background: linear-gradient(100deg, rgba(54, 105, 163, .38), rgba(54, 105, 163, .14));
+  box-shadow: inset 3px 0 var(--admin-color-gold), 0 6px 16px rgba(3, 12, 23, .12);
+}
+
+.admin-app .admin-nav-child.is-current {
+  border-color: rgba(192, 211, 235, .12);
+  background: rgba(40, 103, 178, .3);
+  color: #fff;
+  box-shadow: inset 2px 0 var(--admin-color-gold);
+}
+
+.admin-app .admin-nav-item:hover:not(.is-current),
+.admin-app .admin-nav-child:hover:not(.is-current) {
+  border-color: rgba(192, 211, 235, .08);
+  background: rgba(255, 255, 255, .09);
+}
+
+.admin-app .admin-topbar {
+  z-index: 20;
+  border-bottom-color: rgba(205, 217, 231, .8);
+  background: rgba(255, 255, 255, .92);
+  box-shadow: 0 4px 18px rgba(16, 42, 73, .035);
+  backdrop-filter: blur(14px);
+}
+
+.admin-app .admin-content {
+  width: min(1240px, 100%);
+  padding: clamp(26px, 3.2vw, 48px) clamp(20px, 3.3vw, 48px);
+}
+
+.admin-app .admin-page-heading {
+  margin-bottom: clamp(24px, 3vw, 36px);
+}
+
+.admin-app .admin-page-heading h1 {
+  color: var(--admin-color-navy);
+  font-family: var(--admin-font-family);
+  font-size: var(--admin-type-page-title);
+  font-weight: 720;
+  letter-spacing: -.04em;
+}
+
+.admin-app .admin-page-heading > div > p:last-child {
+  max-width: 62ch;
+  color: #66788e;
+  font-size: .875rem;
+}
+
+.admin-app :is(.admin-settings-card, .admin-order-panel, .admin-customer-panel, .admin-analytics-panel, .admin-coupon-form, .admin-data-card, .admin-product-builder-card, .admin-product-type-selector) {
+  border: 1px solid var(--admin-color-border);
+  border-radius: 16px;
+  box-shadow: var(--admin-shadow-card);
+}
+
+.admin-app .admin-settings-card-heading {
+  padding-bottom: 16px;
+  border-bottom-color: #edf1f6;
+}
+
+.admin-app .admin-content :is(
+  input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]),
+  select,
+  textarea
+) {
+  border-color: #d2dce8;
+  border-radius: 10px;
+  background-color: #fff;
+  color: #17314f;
+  transition: border-color .16s ease, box-shadow .16s ease, background-color .16s ease;
+}
+
+.admin-app .admin-content :is(
+  input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]),
+  select,
+  textarea
+):focus {
+  border-color: #4a83c0;
+  background-color: #fff;
+  box-shadow: 0 0 0 4px rgba(40, 103, 178, .12);
+  outline: 0;
+}
+
+.admin-app .admin-content :is(.admin-product-table-wrap, .admin-order-table-wrap, .admin-customer-table-wrap, .admin-customer-order-wrap, .admin-category-table-wrap, .admin-coupon-table-wrap, .vendor-review-table-wrap, .vendor-payout-table-wrap) {
+  border: 1px solid var(--admin-color-border);
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 6px 18px rgba(16, 42, 73, .045);
+}
+
+.admin-app .admin-content :is(.vendor-review-table, .vendor-payout-table) {
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.admin-app .admin-content :is(.vendor-review-table, .vendor-payout-table) thead th {
+  background: #f4f7fb;
+  color: #53677f;
+  font-size: .7rem;
+  font-weight: 700;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+}
+
+.admin-app .admin-content :is(.vendor-review-table, .vendor-payout-table) tbody tr:hover {
+  background: #f5f8fc;
+}
+
+.admin-app .admin-content :is(.admin-product-table, .admin-order-table, .admin-customer-table, .admin-customer-order-table, .admin-category-table, .admin-coupon-table, .admin-analytics-table) tbody tr {
+  transition: background-color .14s ease;
+}
+
+.admin-app :is(input, select, textarea):focus-visible {
+  outline: 3px solid rgba(40, 103, 178, .38);
+  outline-offset: 2px;
+}
+
+@media (max-width: 760px) {
+  .admin-app .admin-content {
+    padding: 24px 16px;
+  }
+
+  .admin-app .admin-topbar {
+    padding-inline: 16px;
+  }
+
+  .admin-app .admin-page-heading {
+    align-items: flex-start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-app .admin-content table tbody tr {
+    transition: none;
+  }
+}
+
+.admin-app .admin-content :where(button:not([role="tab"]):not(.admin-dashboard-order-link):not(.admin-dashboard-order-details):not(.admin-inline-link):not(.admin-product-status-tabs button):not(.admin-product-data-tabs button):not(.admin-product-editor-tabs button):not(.admin-product-type-toggle button):not(.admin-product-preview-modes button):not(.admin-inventory-tabs button):not(.preview-chart-toolbar button):not(.admin-product-preview-viewport button)) {
+  display: inline-flex;
+  max-width: 100%;
+  min-width: 0;
+  min-height: 40px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border: 1px solid #cbd5e1;
+  border-radius: 9px;
+  background: #fff;
+  color: var(--admin-color-navy);
+  font: inherit;
+  font-size: .8125rem;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: center;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  transition: background-color .16s ease, border-color .16s ease, box-shadow .16s ease, color .16s ease, transform .16s ease;
+}
+
+.admin-app .admin-content :where(button:not([role="tab"]):not(.admin-dashboard-order-link):not(.admin-dashboard-order-details):not(.admin-inline-link):not(.admin-product-status-tabs button):not(.admin-product-data-tabs button):not(.admin-product-editor-tabs button):not(.admin-product-type-toggle button):not(.admin-product-preview-modes button):not(.admin-inventory-tabs button):not(.preview-chart-toolbar button):not(.admin-product-preview-viewport button)):hover:not(:disabled) {
+  border-color: #94a3b8;
+  background: var(--admin-color-neutral);
+  color: var(--admin-color-navy);
+  box-shadow: 0 2px 6px rgba(11, 31, 58, .08);
+}
+
+.admin-app .admin-content :where(button:not([role="tab"]):not(.admin-dashboard-order-link):not(.admin-dashboard-order-details):not(.admin-inline-link):not(.admin-product-status-tabs button):not(.admin-product-data-tabs button):not(.admin-product-editor-tabs button):not(.admin-product-type-toggle button):not(.admin-product-preview-modes button):not(.admin-inventory-tabs button):not(.preview-chart-toolbar button):not(.admin-product-preview-viewport button)):active:not(:disabled) {
+  background: #e2e8f0;
+  box-shadow: none;
+  transform: translateY(1px);
+}
+
+.admin-app .admin-content button:is(
+  button.admin-product-button-primary,
+  button.admin-button-primary,
+  button.admin-dashboard-primary-action,
+  button.admin-primary-button,
+  button.confirmation-dialog-confirm.is-primary,
+  button.admin-media-uploader-button.is-primary,
+  button.admin-inventory-search-button
+) {
+  border-color: var(--admin-color-blue);
+  background: var(--admin-color-blue);
+  color: #fff;
+  box-shadow: 0 3px 10px rgba(37, 99, 235, .18);
+}
+
+.admin-app .admin-content button:is(
+  button.admin-product-button-primary,
+  button.admin-button-primary,
+  button.admin-dashboard-primary-action,
+  button.admin-primary-button,
+  button.confirmation-dialog-confirm.is-primary,
+  button.admin-media-uploader-button.is-primary,
+  button.admin-inventory-search-button
+):hover:not(:disabled) {
+  border-color: #1d4ed8;
+  background: #1d4ed8;
+  color: #fff;
+  box-shadow: 0 5px 14px rgba(37, 99, 235, .24);
+  transform: translateY(-1px);
+}
+
+.admin-app .admin-content :where(
+  button.admin-product-button-muted,
+  button.admin-secondary-button,
+  button.admin-media-uploader-button.is-secondary
+) {
+  border-color: #cbd5e1;
+  background: #fff;
+  color: var(--admin-color-navy);
+}
+
+.admin-app .admin-content button:is(.is-success, .vendor-review-approve) {
+  border-color: #166534;
+  background: #166534;
+  color: #fff;
+}
+
+.admin-app .admin-content button:is(.is-success, .vendor-review-approve):hover:not(:disabled) {
+  border-color: #14532d;
+  background: #14532d;
+  color: #fff;
+}
+
+.admin-app .admin-content button:is(.is-warning, .vendor-review-correction) {
+  border-color: var(--admin-color-gold);
+  background: var(--admin-color-gold);
+  color: var(--admin-color-navy);
+}
+
+.admin-app .admin-content button:is(.is-warning, .vendor-review-correction):hover:not(:disabled) {
+  border-color: #b18b1f;
+  background: #b18b1f;
+  color: var(--admin-color-navy);
+}
+
+.admin-app .admin-content button:is(.is-danger, .is-remove, .vendor-review-reject) {
+  border-color: #b42318;
+  background: #b42318;
+  color: #fff;
+}
+
+.admin-app .admin-content button:is(.is-danger, .is-remove, .vendor-review-reject):hover:not(:disabled) {
+  border-color: #912018;
+  background: #912018;
+  color: #fff;
+}
+
+.admin-app .admin-content button:is(.admin-product-button-primary, .admin-button-primary, .admin-dashboard-primary-action, .admin-primary-button, .confirmation-dialog-confirm.is-primary, .admin-media-uploader-button.is-primary, .admin-inventory-search-button, .is-success, .vendor-review-approve, .is-warning, .vendor-review-correction, .is-danger, .is-remove, .vendor-review-reject):active:not(:disabled) {
+  box-shadow: none;
+  transform: translateY(1px);
+}
+
+.admin-app .admin-content :where(button:not([role="tab"]):not(.admin-dashboard-order-link):not(.admin-dashboard-order-details):not(.admin-inline-link):not(.admin-product-status-tabs button):not(.admin-product-data-tabs button):not(.admin-product-editor-tabs button):not(.admin-product-type-toggle button):not(.admin-product-preview-modes button):not(.admin-inventory-tabs button):not(.preview-chart-toolbar button):not(.admin-product-preview-viewport button)):focus-visible {
+  outline: 3px solid rgba(37, 99, 235, .42);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px rgba(37, 99, 235, .12);
+}
+
+.admin-app .admin-content :where(button:not([role="tab"]):not(.admin-dashboard-order-link):not(.admin-dashboard-order-details):not(.admin-inline-link):not(.admin-product-status-tabs button):not(.admin-product-data-tabs button):not(.admin-product-editor-tabs button):not(.admin-product-type-toggle button):not(.admin-product-preview-modes button):not(.admin-inventory-tabs button):not(.preview-chart-toolbar button):not(.admin-product-preview-viewport button)):disabled {
+  border-color: #e2e8f0;
+  background: #f1f5f9;
+  color: #64748b;
+  box-shadow: none;
+  cursor: not-allowed;
+  opacity: 1;
+  transform: none;
+}
+
+.admin-app .admin-content :where(.admin-term-reorder, .admin-product-featured-toggle, .admin-product-tag-chip button) {
+  width: 40px;
+  min-width: 40px;
+  min-height: 40px;
+  padding: 0;
+}
+
+.admin-app .admin-content .confirmation-dialog {
+  position: relative;
+}
+
+.admin-app .admin-content .confirmation-dialog-close {
+  width: 40px;
+  min-width: 40px;
+  height: 40px;
+  min-height: 40px;
+  padding: 0;
+  border-radius: 50%;
+}
+
+.admin-app .admin-content button.admin-product-featured-toggle {
+  border-color: #cbd5e1;
+  background: #fff;
+  color: #64748b;
+}
+
+.admin-app .admin-content button.admin-product-featured-toggle[aria-pressed="true"] {
+  border-color: var(--admin-color-gold);
+  background: #fef9e7;
+  color: #7a5a08;
+}
+
+.admin-app .admin-content button:not([role="tab"]):not(.admin-dashboard-order-link):not(.admin-dashboard-order-details):not(.admin-inline-link):not(.admin-product-status-tabs button):not(.admin-product-data-tabs button):not(.admin-product-editor-tabs button):not(.admin-product-type-toggle button):not(.admin-product-preview-modes button):not(.admin-inventory-tabs button):not(.preview-chart-toolbar button):not(.admin-product-preview-viewport button):disabled {
+  border-color: #e2e8f0;
+  background: #e2e8f0;
+  color: #475569;
+  box-shadow: none;
+  cursor: not-allowed;
+  opacity: 1;
+  transform: none;
+}
+
+.admin-app .admin-password-input button {
+  min-width: 58px;
+  min-height: 36px;
+  padding: 0 10px;
+  border: 0;
+  background: transparent;
+  color: var(--admin-color-blue);
+  font-size: .75rem;
+}
+
+.admin-app .admin-password-input button:hover:not(:disabled) {
+  border-color: transparent;
+  background: var(--admin-color-neutral);
+  color: var(--admin-color-navy);
+  box-shadow: none;
+  transform: none;
+}
+
+.admin-app .admin-panel-action-link {
+  min-height: 40px;
+  border-color: var(--admin-color-border);
+  border-radius: 9px;
+  padding: 8px 14px;
+  background: #fff;
+  color: var(--admin-color-blue);
+  font-weight: 600;
+}
+
+.admin-app .admin-panel-action-link:hover:not(:disabled) {
+  border-color: #bfdbfe;
+  background: #eff6ff;
+  color: #1d4ed8;
+}
+
+.admin-app .admin-signout,
+.admin-app .admin-store-link,
+.admin-app .admin-topbar-signout {
+  transition: background-color .16s ease, color .16s ease, box-shadow .16s ease;
+}
+
+.admin-app .admin-menu-button {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+@media (max-width: 480px) {
+  .admin-app .admin-settings-actions {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .admin-app .admin-settings-actions button {
+    max-width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-app .admin-content button,
+  .admin-app .admin-panel-action-link,
+  .admin-app .admin-signout,
+  .admin-app .admin-store-link,
+  .admin-app .admin-topbar-signout {
+    transition: none;
+  }
+}
