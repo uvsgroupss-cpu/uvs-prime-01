@@ -1592,8 +1592,9 @@ function App() {
               {heroSlides.map((slide, index) => (
                 <img
                   key={slide.id}
-                  {...(index === activeHeroSlide ? responsiveImageProps(slide.image, '(max-width: 768px) 100vw, 50vw') : {})}
-                  alt={slide.alt}
+                  {...responsiveImageProps(slide.image, '(max-width: 768px) 100vw, 50vw')}
+                  alt={index === activeHeroSlide ? slide.alt : ''}
+                  aria-hidden={index !== activeHeroSlide}
                   loading={index === activeHeroSlide ? 'eager' : 'lazy'}
                   decoding="async"
                   fetchPriority={index === activeHeroSlide ? 'high' : 'auto'}

@@ -18,6 +18,29 @@
   box-shadow: 0 0 0 3px rgba(31, 91, 166, .13), 0 7px 22px rgba(11, 31, 58, .11), inset 0 0 0 4px #fff;
 }
 
+.storefront .category-showcase .category-orbit-image--empty {
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, #eef3f9 0%, #dce7f5 100%);
+  color: #0b1f3a;
+  font-family: var(--serif);
+  font-size: clamp(28px, 3vw, 40px);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.hero.hero--empty {
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  text-align: center;
+  padding-block: clamp(48px, 8vw, 96px);
+}
+
+.hero.hero--empty .hero-copy {
+  align-items: center;
+  max-width: 680px;
+}
+
 .storefront .category-showcase .category-orbit-copy {
   position: relative;
   display: flex;
