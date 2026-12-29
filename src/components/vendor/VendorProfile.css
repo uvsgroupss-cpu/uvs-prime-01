@@ -1,0 +1,48 @@
+.vendor-profile-card {
+  max-width: 760px;
+  padding: clamp(22px, 4vw, 36px);
+  border: 1px solid #e8e4de;
+  border-radius: 14px;
+  background: #fff;
+}
+
+.vendor-profile-card form {
+  display: grid;
+  gap: 10px;
+}
+
+.vendor-profile-card label {
+  margin-top: 8px;
+  color: #34312c;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.vendor-profile-card input {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid #d8d3ca;
+  border-radius: 8px;
+  color: #292720;
+  font: inherit;
+}
+
+.vendor-profile-card input:focus {
+  border-color: #806b4e;
+  outline: 3px solid rgb(128 107 78 / 18%);
+}
+
+.vendor-profile-card input[readonly] {
+  background: #f7f6f3;
+  color: #68645d;
+}
+
+.vendor-profile-card p {
+  color: #68645d;
+  line-height: 1.55;
+}
+
+.vendor-profile-card .vendor-workspace-error {
+  color: #8d2b1d;
+}

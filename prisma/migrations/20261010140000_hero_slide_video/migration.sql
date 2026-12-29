@@ -1,0 +1,2 @@
+ALTER TABLE "HeroSlide"
+  ADD COLUMN "videoUrl" VARCHAR(2048);

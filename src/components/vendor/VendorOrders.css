@@ -1,0 +1,228 @@
+.vendor-order-list-header,
+.vendor-order-detail-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.vendor-order-table-wrap {
+  overflow-x: auto;
+  border: 1px solid #e8e4de;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.vendor-order-table {
+  width: 100%;
+  min-width: 1040px;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.vendor-order-table th,
+.vendor-order-table td {
+  padding: 14px;
+  border-bottom: 1px solid #eeebe6;
+  vertical-align: top;
+}
+
+.vendor-order-table th {
+  background: #fbfaf8;
+  color: #68645d;
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.vendor-order-secondary {
+  display: block;
+  margin-top: 5px;
+  color: #68645d;
+}
+
+.vendor-order-status {
+  display: inline-block;
+  padding: 5px 9px;
+  border-radius: 18px;
+  background: #eeeae2;
+  color: #51493d;
+  font-size: 0.78rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.vendor-order-status-processing {
+  background: #fff4dc;
+  color: #795813;
+}
+
+.vendor-order-status-shipped {
+  background: #f0f5ed;
+  color: #315232;
+}
+
+.vendor-order-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 20px;
+  color: #68645d;
+}
+
+.vendor-order-pagination > div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.vendor-order-back {
+  margin-bottom: 22px;
+}
+
+.vendor-order-detail-header {
+  margin-bottom: 22px;
+}
+
+.vendor-order-filters {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 18px;
+  padding: 16px;
+  border: 1px solid #e8e4de;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.vendor-order-filters label {
+  display: grid;
+  gap: 6px;
+  color: #514d46;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.vendor-order-filters input,
+.vendor-order-filters select {
+  min-width: 220px;
+  min-height: 42px;
+  padding: 8px 10px;
+  border: 1px solid #d8d3ca;
+  border-radius: 7px;
+  background: #fff;
+  color: #292720;
+  font: inherit;
+}
+
+.vendor-order-detail-header h1 {
+  overflow-wrap: anywhere;
+}
+
+.vendor-order-detail-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(260px, 1fr);
+  gap: 18px;
+}
+
+.vendor-order-panel {
+  padding: 22px;
+  border: 1px solid #e8e4de;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.vendor-order-panel h2 {
+  margin: 0 0 18px;
+  font-size: 1.15rem;
+}
+
+.vendor-order-item {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 0;
+  border-bottom: 1px solid #eeebe6;
+}
+
+.vendor-order-item img {
+  width: 64px;
+  height: 64px;
+  border-radius: 8px;
+  object-fit: cover;
+  background: #f1efeb;
+}
+
+.vendor-order-item h3 {
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+.vendor-order-item p {
+  margin: 5px 0 0;
+  color: #68645d;
+  font-size: 0.86rem;
+}
+
+.vendor-order-total {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 18px;
+}
+
+.vendor-order-address {
+  color: #514d46;
+  font-style: normal;
+  line-height: 1.6;
+}
+
+.vendor-order-fulfillment {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  margin-top: 18px;
+  padding: 22px;
+  border: 1px solid #e8e4de;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.vendor-order-fulfillment h2 {
+  margin: 0 0 8px;
+}
+
+.vendor-order-fulfillment p {
+  margin: 0;
+  color: #68645d;
+  line-height: 1.5;
+}
+
+.vendor-order-fulfillment .vendor-order-payment-hold {
+  margin-top: 8px;
+  color: #8d2b1d;
+}
+
+@media (max-width: 760px) {
+  .vendor-order-list-header,
+  .vendor-order-detail-header,
+  .vendor-order-pagination,
+  .vendor-order-fulfillment {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .vendor-order-detail-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .vendor-order-filters label,
+  .vendor-order-filters input,
+  .vendor-order-filters select {
+    width: 100%;
+  }
+}

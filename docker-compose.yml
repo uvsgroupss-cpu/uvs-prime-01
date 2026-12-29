@@ -1,0 +1,25 @@
+# Dev-only local PostgreSQL for UVS Prime (matches Supabase Postgres 17).
+# Reads LOCAL_DB_PASSWORD from .env (gitignored). Never expose beyond loopback.
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: uvs-prime-fixed-dev-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${LOCAL_DB_PASSWORD:?Set LOCAL_DB_PASSWORD in .env}
+      POSTGRES_DB: uvs_dev
+    ports:
+      - "127.0.0.1:5434:5432"
+    volumes:
+      - uvs_prime_fixed_pgdata:/var/lib/postgresql/data
+      - ./docker/init-local-roles.sql:/docker-entrypoint-initdb.d/01-supabase-roles.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d uvs_dev"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 5s
+
+volumes:
+  uvs_prime_fixed_pgdata:

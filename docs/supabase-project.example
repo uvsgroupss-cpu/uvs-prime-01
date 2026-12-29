@@ -1,0 +1,6 @@
+# Reference values for UVS Prime's new Supabase project.
+# This file is documentation and is not loaded by the application.
+SUPABASE_URL=https://ywjoqvafaexaxyxuerxy.supabase.co
+# Fill these in privately in the intended environment when ready.
+DATABASE_URL=
+DIRECT_URL=

@@ -1,0 +1,316 @@
+.storefront .category-showcase .category-orbit-card {
+  position: relative;
+  transition: background-color .18s ease, box-shadow .18s ease;
+}
+
+.storefront .storefront-home .category-showcase {
+  box-sizing: border-box;
+}
+
+.storefront .category-showcase .category-orbit-card.is-active,
+.storefront .category-showcase .category-orbit-card:hover {
+  background: #f4f8fc;
+  box-shadow: 0 8px 24px rgba(11, 31, 58, .08);
+}
+
+.storefront .category-showcase .category-orbit-card.is-active .category-orbit-image {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px rgba(31, 91, 166, .13), 0 7px 22px rgba(11, 31, 58, .11), inset 0 0 0 4px #fff;
+}
+
+.storefront .category-showcase .category-orbit-copy {
+  position: relative;
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
+
+.storefront .category-showcase .category-orbit-indicator {
+  color: var(--blue);
+  font-size: 19px;
+  line-height: 1;
+}
+
+.category-mega-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  padding: 28px;
+  background: rgba(8, 20, 36, .42);
+  backdrop-filter: blur(3px);
+  animation: category-mega-fade-in .18s ease both;
+}
+
+.category-mega-dialog {
+  width: min(1060px, 100%);
+  max-height: min(78vh, 720px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid #e3eaf2;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 24px 80px rgba(8, 20, 36, .25);
+  animation: category-mega-rise-in .22s cubic-bezier(.2, .7, .2, 1) both;
+}
+
+.category-mega-header {
+  min-height: 92px;
+  display: grid;
+  grid-template-columns: 90px minmax(0, 1fr) 40px;
+  align-items: center;
+  gap: 18px;
+  padding: 17px 22px;
+  border-bottom: 1px solid #e8edf3;
+}
+
+.category-mega-header > div {
+  min-width: 0;
+  text-align: center;
+}
+
+.category-mega-header p {
+  margin: 0 0 5px;
+  color: #64748b;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .13em;
+}
+
+.category-mega-header h2 {
+  overflow: hidden;
+  margin: 0;
+  color: #0b1f3a;
+  font-family: var(--serif);
+  font-size: clamp(20px, 2.4vw, 28px);
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.category-mega-back,
+.category-mega-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: #334155;
+  cursor: pointer;
+}
+
+.category-mega-back {
+  justify-self: start;
+  gap: 7px;
+  padding: 9px 10px;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.category-mega-back:hover {
+  background: #f1f5f9;
+}
+
+.category-mega-close {
+  width: 38px;
+  height: 38px;
+  justify-self: end;
+  color: #334155;
+  font-size: 26px;
+  line-height: 1;
+}
+
+.category-mega-close:hover {
+  background: #f1f5f9;
+  color: #0b1f3a;
+}
+
+.category-mega-back:focus-visible,
+.category-mega-close:focus-visible,
+.category-mega-item:focus-visible,
+.category-mega-shop-all:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+
+.category-mega-panels {
+  min-height: 0;
+  display: flex;
+  overflow: auto hidden;
+  overscroll-behavior: contain;
+  scrollbar-color: #b8c8da transparent;
+  scrollbar-width: thin;
+}
+
+.category-mega-panel {
+  flex: 0 0 clamp(230px, 25vw, 285px);
+  min-width: 0;
+  min-height: 250px;
+  max-height: calc(min(78vh, 720px) - 93px);
+  overflow-y: auto;
+  padding: 20px 16px;
+  border-right: 1px solid #e9eef4;
+  animation: category-mega-panel-in .2s ease both;
+}
+
+.category-mega-panel:last-child {
+  border-right: 0;
+}
+
+.category-mega-panel h3 {
+  margin: 0 0 12px;
+  padding: 0 9px;
+  color: #0b1f3a;
+  font-size: 15px;
+  font-weight: 750;
+}
+
+.category-mega-shop-all,
+.category-mega-item {
+  min-height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 10px 11px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: #334155;
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.35;
+  text-align: left;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.category-mega-shop-all {
+  margin-bottom: 9px;
+  background: #f3f7fc;
+  color: var(--blue);
+  font-weight: 700;
+}
+
+.category-mega-item {
+  width: 100%;
+}
+
+.category-mega-item:hover,
+.category-mega-item.is-active {
+  background: #eaf2fb;
+  color: #174b89;
+}
+
+.category-mega-item > span,
+.category-mega-shop-all > span {
+  flex: 0 0 auto;
+  color: var(--blue);
+  font-size: 17px;
+}
+
+.category-mega-empty {
+  margin: 12px 9px;
+  color: #64748b;
+  font-size: 13px;
+}
+
+.category-mega-back {
+  visibility: hidden;
+}
+
+@keyframes category-mega-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes category-mega-rise-in {
+  from { opacity: 0; transform: translateY(9px) scale(.99); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes category-mega-panel-in {
+  from { opacity: 0; transform: translateX(8px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@media (max-width: 900px) {
+  .category-mega-backdrop {
+    padding: 18px;
+  }
+
+  .category-mega-dialog {
+    max-height: min(82vh, 700px);
+  }
+
+  .category-mega-panel {
+    flex-basis: 250px;
+  }
+}
+
+@media (max-width: 767px) {
+  .category-mega-backdrop {
+    display: block;
+    padding: 0;
+  }
+
+  .category-mega-dialog {
+    width: 100%;
+    height: 100%;
+    max-height: none;
+    border: 0;
+    border-radius: 0;
+  }
+
+  .category-mega-header {
+    min-height: 78px;
+    grid-template-columns: 62px minmax(0, 1fr) 38px;
+    gap: 8px;
+    padding: 12px 14px;
+  }
+
+  .category-mega-back {
+    visibility: visible;
+    gap: 4px;
+    padding: 8px 0;
+    font-size: 12px;
+  }
+
+  .category-mega-header h2 {
+    font-size: 20px;
+  }
+
+  .category-mega-panels {
+    flex: 1;
+    overflow: auto;
+  }
+
+  .category-mega-panel {
+    flex: 1 0 100%;
+    max-height: none;
+    padding: 20px 16px;
+    border-right: 0;
+  }
+
+  .category-mega-panel:not(:last-child) {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .category-mega-backdrop,
+  .category-mega-dialog,
+  .category-mega-panel {
+    animation: none;
+  }
+
+  .storefront .category-showcase .category-orbit-card {
+    transition: none;
+  }
+}

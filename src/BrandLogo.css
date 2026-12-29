@@ -1,0 +1,81 @@
+.uvs-brand-logo {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+  max-width: 100%;
+  text-decoration: none;
+  line-height: 1;
+  user-select: none;
+}
+
+.uvs-brand-logo .brand-image-wrapper {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.uvs-brand-logo .brand-image {
+  display: block;
+  width: auto;
+  height: auto;
+  max-height: 48px;
+  max-width: 100%;
+  object-fit: contain;
+  transition: transform 0.2s ease;
+}
+
+.uvs-brand-logo.is-header .brand-image {
+  max-height: 72px;
+  max-width: 180px;
+}
+
+.uvs-brand-logo.is-footer .brand-image {
+  max-height: 60px;
+  max-width: 176px;
+}
+
+.uvs-brand-logo.is-admin-sidebar .brand-image {
+  max-height: 48px;
+  max-width: 144px;
+  filter: brightness(1.05);
+}
+
+.uvs-brand-logo.is-admin-sidebar {
+  min-width: 0;
+  color: #fff;
+}
+
+.uvs-brand-logo.is-auth .brand-image {
+  max-height: 64px;
+  max-width: 208px;
+}
+
+.uvs-brand-logo.is-compact .brand-image {
+  max-height: 36px;
+  max-width: 92px;
+}
+
+@media (max-width: 768px) {
+  .uvs-brand-logo.is-header .brand-image {
+    max-height: 56px;
+    max-width: 136px;
+  }
+  .uvs-brand-logo.is-footer .brand-image {
+    max-height: 48px;
+    max-width: 144px;
+  }
+  .uvs-brand-logo.is-admin-sidebar .brand-image {
+    max-height: 42px;
+    max-width: 126px;
+  }
+  .uvs-brand-logo.is-auth .brand-image {
+    max-height: 56px;
+    max-width: 180px;
+  }
+  .uvs-brand-logo.is-compact .brand-image {
+    max-height: 32px;
+    max-width: 80px;
+  }
+}
