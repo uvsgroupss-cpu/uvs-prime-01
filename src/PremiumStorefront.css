@@ -8991,6 +8991,26 @@
   color: #287444;
 }
 
+.auth-page:not(.is-admin-login) .auth-form input[aria-invalid="true"] {
+  border-color: #c24136;
+  background: #fffafa;
+}
+
+.auth-field-error {
+  display: block;
+  color: #a03932;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.auth-hint {
+  margin: -4px 0 0;
+  color: #64748b;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
 .auth-page:not(.is-admin-login) .auth-switch {
   margin-top: 20px;
   color: #64748b;

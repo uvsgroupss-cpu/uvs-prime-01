@@ -21,6 +21,7 @@ import { PROVIDER_OUTCOMES } from './provider-outcomes.js'
 
 const ENVIRONMENT_KEYS = [
   'NODE_ENV',
+  'VERCEL_ENV',
   'EMAIL_MODE',
   'SMTP_PORT',
   'SMTP_USER',
@@ -261,6 +262,7 @@ test('password reset preview reuses the rendered template without invoking email
 test('missing password-reset configuration fails safely without a provider call', async () => {
   await withEnvironment({
     NODE_ENV: 'production',
+    VERCEL_ENV: undefined,
     EMAIL_MODE: 'mock',
     SMTP_PORT: undefined,
     SMTP_USER: undefined,
@@ -280,6 +282,54 @@ test('missing password-reset configuration fails safely without a provider call'
     } finally {
       globalThis.fetch = originalFetch
     }
+  })
+})
+
+test('preview environment allows mock password reset without sending email or logging token', async () => {
+  const token = 'c'.repeat(64)
+  await withEnvironment({
+    NODE_ENV: 'production',
+    VERCEL_ENV: 'preview',
+    EMAIL_MODE: 'mock',
+    SMTP_PORT: undefined,
+    SMTP_USER: undefined,
+    SMTP_PASS: undefined,
+    EMAIL_FROM: undefined,
+    PASSWORD_RESET_URL: 'https://uvs-frontend-preview.vercel.app/reset-password',
+    PUBLIC_SITE_URL: 'https://uvs-frontend-preview.vercel.app',
+  }, async () => {
+    await withTransport(() => {
+      throw new Error('Preview mock mode must not create an SMTP transport.')
+    }, async () => {
+      assert.equal(passwordResetEmailConfigured(), true)
+      const { result, logLines } = await capturePreview(() =>
+        sendPasswordResetEmail({ to: 'buyer@example.test', token }))
+      assert.equal(result.delivered, false)
+      assert.equal(result.preview, true)
+      assert.equal(result.subject, 'Reset Your Password')
+      assert.match(logLines, /no external email sent/)
+      assert.doesNotMatch(logLines, /buyer@example\.test/)
+      assert.doesNotMatch(logLines, new RegExp(token))
+    })
+  })
+})
+
+test('production environment never enables mock password reset', async () => {
+  await withEnvironment({
+    NODE_ENV: 'production',
+    VERCEL_ENV: 'production',
+    EMAIL_MODE: 'mock',
+    SMTP_PORT: undefined,
+    SMTP_USER: undefined,
+    SMTP_PASS: undefined,
+    EMAIL_FROM: undefined,
+    PASSWORD_RESET_URL: 'https://uvsprime.example.test/reset-password',
+  }, async () => {
+    assert.equal(passwordResetEmailConfigured(), false)
+    await assert.rejects(
+      sendPasswordResetEmail({ to: 'buyer@example.test', token: 'd'.repeat(64) }),
+      { status: 503 },
+    )
   })
 })
 

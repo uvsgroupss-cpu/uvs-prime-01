@@ -268,8 +268,15 @@ function orderCta(path, label) {
   return baseUrl ? { url: new URL(path, baseUrl).href, label } : undefined
 }
 
+function isPreviewMockPasswordResetEnabled() {
+  return process.env.VERCEL_ENV === 'preview'
+    && emailMode() === 'mock'
+    && Boolean(process.env.PASSWORD_RESET_URL?.trim())
+}
+
 export function passwordResetEmailConfigured() {
-  return isProductionDeliveryEnabled() && Boolean(process.env.PASSWORD_RESET_URL?.trim())
+  return (isProductionDeliveryEnabled() || isPreviewMockPasswordResetEnabled())
+    && Boolean(process.env.PASSWORD_RESET_URL?.trim())
 }
 
 function encodeEmailAttachments(attachments) {

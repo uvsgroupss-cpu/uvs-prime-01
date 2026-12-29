@@ -283,6 +283,23 @@
   color: var(--login-success-text);
 }
 
+.prime-login-form input[aria-invalid="true"] {
+  border-color: #c24136;
+  background: #fffafa;
+}
+
+.prime-login-form input[aria-invalid="true"]:focus {
+  border-color: #c24136;
+  box-shadow: 0 0 0 4px rgba(194, 65, 54, 0.14);
+}
+
+.prime-login-field-error {
+  color: var(--login-error-text);
+  font-size: 0.78rem;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
 .prime-login-google-wrap {
   display: grid;
   justify-content: center;

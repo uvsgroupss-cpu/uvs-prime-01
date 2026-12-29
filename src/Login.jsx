@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { apiConfigured } from './api/client'
 import { loginCustomer, loginWithGoogle, registerCustomer } from './api/auth.api'
+import { validateAuthForm } from './auth-validation'
 import { runAuthenticationFlow } from './login-flow'
 import BrandLogo from './BrandLogo'
 import './Login.css'
@@ -42,7 +43,9 @@ export default function Login({ route = '/login', navigate, onAuthenticated }) {
   const [showPassword, setShowPassword] = useState(false)
   const [loading, setLoading] = useState(false)
   const [feedback, setFeedback] = useState(null)
+  const [fieldErrors, setFieldErrors] = useState({})
   const googleButton = useRef(null)
+  const submittingRef = useRef(false)
   const onAuthenticatedRef = useRef(onAuthenticated)
   const googleClientConfigured = Boolean(import.meta.env.VITE_GOOGLE_CLIENT_ID)
   const googleUnavailableMessage = !apiConfigured
@@ -117,14 +120,42 @@ export default function Login({ route = '/login', navigate, onAuthenticated }) {
     }
   }, [googleClientConfigured])
 
+  useEffect(() => {
+    setFieldErrors({})
+    setFeedback(null)
+  }, [route])
+
+  function clearFieldError(field) {
+    setFieldErrors((current) => {
+      if (!current[field]) return current
+      const next = { ...current }
+      delete next[field]
+      return next
+    })
+  }
+
   async function handleSubmit(event) {
     event.preventDefault()
+    if (loading || submittingRef.current) return
     setFeedback(null)
+
+    const validationErrors = validateAuthForm({
+      mode: registering ? 'register' : 'login',
+      name,
+      email,
+      password,
+    })
+    setFieldErrors(validationErrors)
+    if (Object.keys(validationErrors).length > 0) {
+      return
+    }
+
     if (!apiConfigured) {
       setFeedback({ type: 'error', message: 'Account services are unavailable. Please try again shortly.' })
       return
     }
 
+    submittingRef.current = true
     setLoading(true)
     try {
       const outcome = await runAuthenticationFlow(
@@ -139,6 +170,7 @@ export default function Login({ route = '/login', navigate, onAuthenticated }) {
         setFeedback({ type: 'error', message: getAuthenticationCallbackErrorMessage(registering) })
       }
     } finally {
+      submittingRef.current = false
       setLoading(false)
     }
   }
@@ -167,7 +199,7 @@ export default function Login({ route = '/login', navigate, onAuthenticated }) {
             </p>
           </header>
 
-          <form className="prime-login-form" onSubmit={handleSubmit} aria-busy={loading}>
+          <form className="prime-login-form" onSubmit={handleSubmit} noValidate aria-busy={loading}>
             {registering && (
               <label htmlFor="prime-login-name">
                 Full name
@@ -180,10 +212,16 @@ export default function Login({ route = '/login', navigate, onAuthenticated }) {
                   maxLength={100}
                   placeholder="How should we call you?"
                   value={name}
-                  onChange={(event) => setName(event.target.value)}
+                  onChange={(event) => { setName(event.target.value); clearFieldError('name') }}
                   required
-                  aria-describedby={feedback ? 'prime-login-feedback' : undefined}
+                  aria-invalid={Boolean(fieldErrors.name) || undefined}
+                  aria-describedby={[fieldErrors.name ? 'prime-login-name-error' : '', feedback ? 'prime-login-feedback' : ''].filter(Boolean).join(' ') || undefined}
                 />
+                {fieldErrors.name && (
+                  <span id="prime-login-name-error" className="prime-login-field-error" role="alert">
+                    {fieldErrors.name}
+                  </span>
+                )}
               </label>
             )}
 
@@ -197,10 +235,16 @@ export default function Login({ route = '/login', navigate, onAuthenticated }) {
                 maxLength={254}
                 placeholder="you@example.com"
                 value={email}
-                onChange={(event) => setEmail(event.target.value)}
+                onChange={(event) => { setEmail(event.target.value); clearFieldError('email') }}
                 required
-                aria-describedby={feedback ? 'prime-login-feedback' : undefined}
+                aria-invalid={Boolean(fieldErrors.email) || undefined}
+                aria-describedby={[fieldErrors.email ? 'prime-login-email-error' : '', feedback ? 'prime-login-feedback' : ''].filter(Boolean).join(' ') || undefined}
               />
+              {fieldErrors.email && (
+                <span id="prime-login-email-error" className="prime-login-field-error" role="alert">
+                  {fieldErrors.email}
+                </span>
+              )}
             </label>
 
             <label htmlFor="prime-login-password" className="prime-login-password-field">
@@ -222,9 +266,10 @@ export default function Login({ route = '/login', navigate, onAuthenticated }) {
                   maxLength={72}
                   placeholder="At least 8 characters"
                   value={password}
-                  onChange={(event) => setPassword(event.target.value)}
+                  onChange={(event) => { setPassword(event.target.value); clearFieldError('password') }}
                   required
-                  aria-describedby={feedback ? 'prime-login-feedback' : undefined}
+                  aria-invalid={Boolean(fieldErrors.password) || undefined}
+                  aria-describedby={[fieldErrors.password ? 'prime-login-password-error' : '', feedback ? 'prime-login-feedback' : ''].filter(Boolean).join(' ') || undefined}
                 />
                 <button
                   className="prime-login-password-toggle"
@@ -234,6 +279,11 @@ export default function Login({ route = '/login', navigate, onAuthenticated }) {
                   aria-pressed={showPassword}
                 >{showPassword ? 'Hide' : 'Show'}</button>
               </div>
+              {fieldErrors.password && (
+                <span id="prime-login-password-error" className="prime-login-field-error" role="alert">
+                  {fieldErrors.password}
+                </span>
+              )}
             </label>
 
             {feedback && (
