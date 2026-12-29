@@ -9,7 +9,7 @@ import { recordStockMovement, setStockLevel, stockIdempotencyKey } from '../prod
 import { validateProductVariants, validateVariationAttributes } from '../product-variations.js'
 import { createProductSchema, productListQuerySchema, updateProductWithVariantsSchema } from '../product-validation.js'
 import { LOW_STOCK_THRESHOLD } from '../product-constants.js'
-import { invalidatePublicCatalogCache } from '../public-catalog-cache.js'
+import { getPublicCatalog, invalidatePublicCatalogCache } from '../public-catalog-cache.js'
 
 function money(value) {
   return Number(value || 0)
@@ -392,8 +392,16 @@ export function createProductController({ prisma }) {
       }
       const [total, priceBounds, categoryList] = await Promise.all([
         prisma.product.count({ where }),
-        prisma.product.aggregate({ where: { isActive: true, status: 'published', ...publicCategoryWhere }, _min: { price: true }, _max: { price: true } }),
-        prisma.category.findMany({ where: { isActive: true }, select: { id: true, name: true, slug: true, image: true, parentId: true }, orderBy: [{ sortOrder: 'asc' }, { name: 'asc' }] }),
+        getPublicCatalog('product-price-bounds', 60_000, () => prisma.product.aggregate({
+          where: { isActive: true, status: 'published', ...publicCategoryWhere },
+          _min: { price: true },
+          _max: { price: true },
+        })),
+        getPublicCatalog('product-filter-categories', 60_000, () => prisma.category.findMany({
+          where: { isActive: true },
+          select: { id: true, name: true, slug: true, image: true, parentId: true },
+          orderBy: [{ sortOrder: 'asc' }, { name: 'asc' }],
+        })),
       ])
       const pageCount = Math.ceil(total / limit)
       const resultPage = pageCount ? Math.min(page, pageCount) : 1

@@ -1,6 +1,6 @@
 import 'dotenv/config'
 import { PrismaClient } from '@prisma/client'
-import { products } from '../src/data/products.js'
+import { products } from './seed-data/products.js'
 import { createScriptPrismaClient } from '../server/database-target.js'
 import { recordStockMovement } from '../server/product-inventory.js'
 

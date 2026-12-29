@@ -11,7 +11,7 @@ function getCategoryHref(category) {
   return `/products?category=${encodeURIComponent(category.slug || category.name)}`
 }
 
-export default function ShopByCategory({ categories, getImageFallback, onSelectCategory, onViewAll }) {
+export default function ShopByCategory({ categories, getImageFallback = null, onSelectCategory, onViewAll }) {
   const [isOpen, setIsOpen] = useState(false)
   const [path, setPath] = useState([])
   const returnFocusRef = useRef(null)
@@ -109,7 +109,7 @@ export default function ShopByCategory({ categories, getImageFallback, onSelectC
 
       <HorizontalScroller className="category-carousel" label="Shop by category" itemCount={categories.length}>
         {categories.map((category) => {
-          const fallbackImage = getImageFallback(category.name)
+          const fallbackImage = typeof getImageFallback === 'function' ? getImageFallback(category.name) : null
           const categoryImage = category.image || fallbackImage
           const hasChildren = Boolean(category.children?.length)
           const isActive = isOpen && path[0] === getCategoryKey(category)
@@ -128,16 +128,20 @@ export default function ShopByCategory({ categories, getImageFallback, onSelectC
                 else selectCategory(category)
               }}
             >
-              <span className="category-orbit-image">
-                <img
-                  src={optimizedImageUrl(categoryImage)}
-                  alt={`A selection of ${category.name} products`}
-                  loading="lazy"
-                  onError={(event) => {
-                    if (event.currentTarget.src !== fallbackImage) event.currentTarget.src = fallbackImage
-                    else event.currentTarget.hidden = true
-                  }}
-                />
+              <span className={`category-orbit-image${categoryImage ? '' : ' category-orbit-image--empty'}`}>
+                {categoryImage ? (
+                  <img
+                    src={optimizedImageUrl(categoryImage)}
+                    alt={`A selection of ${category.name} products`}
+                    loading="lazy"
+                    onError={(event) => {
+                      if (fallbackImage && event.currentTarget.src !== fallbackImage) event.currentTarget.src = fallbackImage
+                      else event.currentTarget.hidden = true
+                    }}
+                  />
+                ) : (
+                  <span aria-hidden="true">{String(category.name || '').trim().slice(0, 1).toUpperCase()}</span>
+                )}
               </span>
               <span className="category-orbit-copy">
                 <strong>{category.name}</strong>

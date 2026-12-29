@@ -1,7 +1,7 @@
 import { PrismaClient } from '@prisma/client'
 import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { products } from '../src/data/products.js'
+import { products } from '../prisma/seed-data/products.js'
 import { createScriptPrismaClient } from '../server/database-target.js'
 
 function slugify(value) {

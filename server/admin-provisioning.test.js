@@ -10,7 +10,7 @@ import {
   validatePreviewAdminSetupTarget,
 } from './admin-provisioning.js'
 
-const STAGING_PROJECT_REFERENCE = 'pivuggvhevmyyutifagx'
+const STAGING_PROJECT_REFERENCE = 'oyxcobiuevowdxjlqjsn'
 const PRODUCTION_PROJECT_REFERENCE = 'awsmydslvxuujzetlptc'
 const previewDatabaseUrl = `postgresql://postgres.${STAGING_PROJECT_REFERENCE}:synthetic-password@aws-0-region.pooler.supabase.com:6543/postgres`
 const previewDirectUrl = `postgresql://postgres:synthetic-password@db.${STAGING_PROJECT_REFERENCE}.supabase.co:5432/postgres`

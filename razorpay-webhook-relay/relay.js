@@ -1,6 +1,6 @@
 import { createHmac, timingSafeEqual } from 'node:crypto'
 
-export const PREVIEW_WEBHOOK_TARGET = 'https://uvs-prime-preview-git-preview-razorpay-test-infinity-bot.vercel.app/api/webhooks/razorpay'
+export const PREVIEW_WEBHOOK_TARGET = 'https://uvs-frontend-preview.vercel.app/api/webhooks/razorpay'
 export const MAX_BODY_BYTES = 1024 * 1024
 export const UPSTREAM_TIMEOUT_MS = 25000
 

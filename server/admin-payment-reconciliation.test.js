@@ -22,8 +22,8 @@ const CONFIGURATION_KEYS = [
   'DIRECT_URL',
 ]
 const PROVIDER_ORDER_ID = 'order_Provider123'
-const STAGING_DATABASE_URL = 'postgresql://postgres.pivuggvhevmyyutifagx:synthetic@aws-0-us-east-1.pooler.supabase.com:6543/postgres'
-const STAGING_DIRECT_URL = 'postgresql://postgres:synthetic@db.pivuggvhevmyyutifagx.supabase.co:5432/postgres'
+const STAGING_DATABASE_URL = 'postgresql://postgres.oyxcobiuevowdxjlqjsn:synthetic@aws-0-us-east-1.pooler.supabase.com:6543/postgres'
+const STAGING_DIRECT_URL = 'postgresql://postgres:synthetic@db.oyxcobiuevowdxjlqjsn.supabase.co:5432/postgres'
 
 function configureRazorpayTest(context, { nodeEnv, vercelEnv } = {}) {
   const original = Object.fromEntries(CONFIGURATION_KEYS.map((key) => [key, process.env[key]]))

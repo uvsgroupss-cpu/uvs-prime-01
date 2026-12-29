@@ -4,7 +4,7 @@ import test from 'node:test'
 import { fileURLToPath } from 'node:url'
 import { runLocalDatabaseMigration } from './database-script-safety.js'
 
-const STAGING_REFERENCE = 'pivuggvhevmyyutifagx'
+const STAGING_REFERENCE = 'oyxcobiuevowdxjlqjsn'
 const PRODUCTION_REFERENCE = 'bbbbbbbbbbbbbbbbbbbb'
 const STAGING_URL = `postgresql://postgres:synthetic-password@db.${STAGING_REFERENCE}.supabase.co:5432/postgres`
 const PRODUCTION_URL = `postgresql://postgres:synthetic-password@db.${PRODUCTION_REFERENCE}.supabase.co:5432/postgres`

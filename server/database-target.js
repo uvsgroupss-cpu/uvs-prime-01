@@ -5,7 +5,7 @@ import {
   resolveSupabaseProjectReference,
 } from './database-url.js'
 
-export const STAGING_PROJECT_REFERENCE = 'pivuggvhevmyyutifagx'
+export const STAGING_PROJECT_REFERENCE = 'oyxcobiuevowdxjlqjsn'
 export const PRODUCTION_PROJECT_REFERENCE_VARIABLE = 'UVS_PRODUCTION_SUPABASE_PROJECT_REF'
 
 const LOCAL_DATABASE_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]'])

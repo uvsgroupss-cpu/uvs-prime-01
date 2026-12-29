@@ -6,7 +6,7 @@ import {
   runStagingPaymentEnvironmentInitializer,
 } from './initialize-staging-payment-environment.js'
 
-const STAGING_REFERENCE = 'pivuggvhevmyyutifagx'
+const STAGING_REFERENCE = 'oyxcobiuevowdxjlqjsn'
 const OTHER_REFERENCE = 'aaaaaaaaaaaaaaaaaaaa'
 const DIRECT_URL = `postgresql://postgres:synthetic-password@db.${STAGING_REFERENCE}.supabase.co:5432/postgres`
 const POOLER_URL = `postgresql://postgres.${STAGING_REFERENCE}:synthetic-password@aws-0-region.pooler.supabase.com:6543/postgres`
