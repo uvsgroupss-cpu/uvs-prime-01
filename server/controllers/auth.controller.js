@@ -1,6 +1,6 @@
 import bcrypt from 'bcryptjs'
 import { z } from 'zod'
-import { createSession, persistSession, signSessionToken } from '../auth.js'
+import { clearSessionCookie, createSession, persistSession, setSessionCookie, signSessionToken } from '../auth.js'
 import { hashPassword, passwordSchema } from '../password.js'
 import { safeAuthFailureMetadata } from '../safe-log-metadata.js'
 
@@ -28,9 +28,10 @@ export function createAuthController({
           select: SESSION_USER,
         })
         const session = await createSession(tx, user.id)
-        return { user, token: session.token }
+        return { user, session }
       })
-      response.status(201).json({ data: result })
+      setSessionCookie(response, result.session)
+      response.status(201).json({ data: { user: result.user, token: result.session.token } })
     },
 
     login: async (request, response) => {
@@ -56,6 +57,7 @@ export function createAuthController({
         stage = 'session-creation-write'
         await writeSession(prisma, user.id, session)
         stage = 'response-handling'
+        setSessionCookie(response, session)
         return response.json({ data: { user: { id: user.id, name: user.name, email: user.email }, token: session.token } })
       } catch (error) {
         console.error(safeAuthFailureMetadata(error, {
@@ -71,6 +73,7 @@ export function createAuthController({
         where: { id: request.authSession.id, revokedAt: null },
         data: { revokedAt: new Date() },
       })
+      clearSessionCookie(response)
       response.status(204).end()
     },
 

@@ -3,7 +3,7 @@ import { isValidRequestId } from './request-reference.js'
 const configuredApiUrl = import.meta.env ? import.meta.env.VITE_API_URL : undefined
 export const API_BASE_URL = (configuredApiUrl || '/api').replace(/\/+$/, '')
 const DEFAULT_REQUEST_TIMEOUT_MS = 20000
-const TOKEN_KEY = 'uvsprime_auth_token'
+const LEGACY_TOKEN_KEY = 'uvsprime_auth_token'
 const PUBLIC_AUTH_PATHS = new Set([
   '/auth/admin-setup',
   '/auth/admin-login',
@@ -17,6 +17,16 @@ const PUBLIC_AUTH_PATHS = new Set([
   '/auth/reset-password',
 ])
 let redirectingForExpiredSession = false
+
+function purgeLegacyAuthToken() {
+  try {
+    if (typeof localStorage !== 'undefined') localStorage.removeItem(LEGACY_TOKEN_KEY)
+  } catch {
+    // Ignore storage access errors in restricted browser contexts.
+  }
+}
+
+purgeLegacyAuthToken()
 
 export class ApiError extends Error {
   constructor(message, status, details, requestId = null, code = null) {
@@ -32,12 +42,11 @@ export class ApiError extends Error {
 export const apiConfigured = configuredApiUrl !== 'false'
 
 export function getAuthToken() {
-  return localStorage.getItem(TOKEN_KEY)
+  return null
 }
 
-export function saveAuthToken(token) {
-  if (token) localStorage.setItem(TOKEN_KEY, token)
-  else localStorage.removeItem(TOKEN_KEY)
+export function saveAuthToken() {
+  purgeLegacyAuthToken()
 }
 
 function normalizePath(path) {
@@ -47,10 +56,8 @@ function normalizePath(path) {
 
 function createRequestHeaders(extraHeaders) {
   const headers = new Headers(extraHeaders)
-  const token = getAuthToken()
-  if (token) headers.set('Authorization', `Bearer ${token}`)
-  else headers.delete('Authorization')
-  return { headers, token }
+  headers.delete('Authorization')
+  return { headers, token: null }
 }
 
 function handleUnauthorized(path) {
@@ -67,6 +74,7 @@ function handleUnauthorized(path) {
 export async function apiRequest(path, options = {}) {
   const {
     includeMetadata = false,
+    skipUnauthorizedRedirect = false,
     timeoutMs = DEFAULT_REQUEST_TIMEOUT_MS,
     signal: callerSignal,
     ...requestOptions
@@ -91,6 +99,7 @@ export async function apiRequest(path, options = {}) {
   try {
     response = await fetch(`${API_BASE_URL}${path.startsWith('/') ? path : `/${path}`}`, {
       ...requestOptions,
+      credentials: 'same-origin',
       headers,
       signal: controller.signal,
       body: options.body === undefined ? undefined : JSON.stringify(options.body),
@@ -111,7 +120,7 @@ export async function apiRequest(path, options = {}) {
   const contentType = response.headers.get('content-type') || ''
   const payload = contentType.includes('application/json') ? await response.json() : null
   if (!response.ok) {
-    if (response.status === 401) handleUnauthorized(path)
+    if (response.status === 401 && !skipUnauthorizedRedirect) handleUnauthorized(path)
     const message = payload?.error?.message || 'We couldn’t complete that request. Please try again.'
     throw new ApiError(message, response.status, payload?.error?.details, response.headers.get('x-request-id'))
   }
@@ -164,7 +173,10 @@ export async function apiDownload(path, fallbackFilename = 'UVS-Prime-Invoice.pd
   const { headers } = createRequestHeaders()
   let response
   try {
-    response = await fetch(`${API_BASE_URL}${path.startsWith('/') ? path : `/${path}`}`, { headers })
+    response = await fetch(`${API_BASE_URL}${path.startsWith('/') ? path : `/${path}`}`, {
+      credentials: 'same-origin',
+      headers,
+    })
   } catch (error) {
     throw new ApiError('We couldn’t reach the store service. Please try again shortly.', 0, error)
   }

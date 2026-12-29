@@ -4,7 +4,7 @@ import ProductBadge from '../ProductBadge'
 import ProductPriceHistory from '../ProductPriceHistory'
 import { formatPrice, hasKnownStock } from '../data/storeUtils'
 import { isDemoProduct } from '../data/demo-catalogue'
-import { apiConfigured as configuredApi, getAuthToken } from '../api/client'
+import { apiConfigured as configuredApi } from '../api/client'
 import { getProductReviews, getRelatedProducts, submitProductReview } from '../api/products.api'
 import { getCheckoutOptions, getShippingServiceability } from '../api/checkout.api'
 import StorefrontLoadingState from '../StorefrontLoadingState'
@@ -312,7 +312,7 @@ export default function ProductDetailsPage({ product, products = [], currentUser
       setServiceability({ status: 'error', message: 'Enter a valid 6-digit PIN code.' })
       return
     }
-    if (!getAuthToken()) {
+    if (!currentUser) {
       setServiceability({ status: 'error', message: 'Sign in to check delivery serviceability for this PIN code.' })
       return
     }
@@ -337,7 +337,7 @@ export default function ProductDetailsPage({ product, products = [], currentUser
       setReviewSubmission({ status: 'error', message: 'DEMO ONLY · Ratings and reviews are not submitted.' })
       return
     }
-    if (!getAuthToken()) {
+    if (!currentUser) {
       setReviewSubmission({ status: 'error', message: 'Sign in with a customer account to submit a review.' })
       return
     }

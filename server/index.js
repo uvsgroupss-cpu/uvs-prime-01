@@ -7,6 +7,7 @@ import {
   configureApiProxyTrust,
   createApiSecurityMiddleware,
   createCorsMiddleware,
+  createCsrfOriginMiddleware,
   resolveTrustVercelProxy,
   shouldEnableHsts,
 } from './http-security.js'
@@ -77,6 +78,10 @@ app.use(createApiSecurityMiddleware({
 }))
 app.use('/uploads', express.static(uploadsDir, { maxAge: '7d' }))
 app.use(createCorsMiddleware(frontendUrls, {
+  vercelEnv: process.env.VERCEL_ENV,
+  vercelUrl: process.env.VERCEL_URL,
+}))
+app.use(createCsrfOriginMiddleware(frontendUrls, {
   vercelEnv: process.env.VERCEL_ENV,
   vercelUrl: process.env.VERCEL_URL,
 }))

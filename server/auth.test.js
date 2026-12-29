@@ -1140,3 +1140,89 @@ test('reset-password and existing-user Google sign-in avoid unnecessary bcrypt h
   assert.equal(googleLogin.status, 200)
   assert.equal(hashCalls, 0)
 })
+
+test('HttpOnly SameSite=Lax session cookie is issued on login/register/admin-login, authenticates /me, and clears on logout', async (t) => {
+  const originalVercelEnv = process.env.VERCEL_ENV
+  process.env.VERCEL_ENV = 'preview'
+  t.after(() => {
+    if (originalVercelEnv === undefined) delete process.env.VERCEL_ENV
+    else process.env.VERCEL_ENV = originalVercelEnv
+  })
+
+  const api = await startApi(t)
+  const reg = await fetch(`${api.baseUrl}/register`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ name: 'Cookie Buyer', email: 'cookie@example.test', password: 'Cookie-password-1' }),
+  })
+  assert.equal(reg.status, 201)
+  const regCookie = reg.headers.get('set-cookie')
+  assert.ok(regCookie)
+  assert.match(regCookie, /^uvsprime_session=/)
+  assert.match(regCookie, /;\s*Path=\/api\b/)
+  assert.match(regCookie, /;\s*HttpOnly\b/)
+  assert.match(regCookie, /;\s*SameSite=Lax\b/)
+  assert.match(regCookie, /;\s*Secure\b/)
+
+  const cookiePair = regCookie.split(';', 1)[0]
+  const meByCookie = await fetch(`${api.baseUrl}/me`, {
+    headers: { Cookie: cookiePair },
+  })
+  assert.equal(meByCookie.status, 200)
+  assert.equal((await meByCookie.json()).data.email, 'cookie@example.test')
+
+  const logout = await fetch(`${api.baseUrl}/logout`, {
+    method: 'POST',
+    headers: { Cookie: cookiePair },
+  })
+  assert.equal(logout.status, 204)
+  const clearCookie = logout.headers.get('set-cookie')
+  assert.ok(clearCookie)
+  assert.match(clearCookie, /^uvsprime_session=;\s*Path=\/api\b/)
+  assert.match(clearCookie, /;\s*Max-Age=0\b/)
+  assert.match(clearCookie, /;\s*HttpOnly\b/)
+  assert.match(clearCookie, /;\s*Secure\b/)
+
+  // Revoked cookie fails /me and logout clears even when expired/revoked
+  const afterLogout = await fetch(`${api.baseUrl}/me`, { headers: { Cookie: cookiePair } })
+  assert.equal(afterLogout.status, 401)
+  const staleLogout = await fetch(`${api.baseUrl}/logout`, {
+    method: 'POST',
+    headers: { Cookie: cookiePair },
+  })
+  assert.equal(staleLogout.status, 401)
+  assert.match(staleLogout.headers.get('set-cookie') || '', /Max-Age=0/)
+})
+
+test('admin login and password change manage HttpOnly session cookie properly', async (t) => {
+  const api = await startApi(t)
+  const adminPasswordHash = await bcrypt.hash('Admin-password-1', 12)
+  api.prisma.users.set('admin-cookie-id', {
+    id: 'admin-cookie-id',
+    name: 'Cookie Admin',
+    email: 'admin-cookie@example.test',
+    passwordHash: adminPasswordHash,
+    role: 'admin',
+  })
+  const adminResp = await fetch(`${api.baseUrl}/admin-login`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ identifier: 'admin-cookie@example.test', password: 'Admin-password-1' }),
+  })
+  assert.equal(adminResp.status, 200)
+  const cookieHeader = adminResp.headers.get('set-cookie')
+  assert.match(cookieHeader || '', /^uvsprime_session=.*HttpOnly.*SameSite=Lax/)
+  const cookiePair = cookieHeader.split(';', 1)[0]
+
+  const changed = await fetch(`${api.baseUrl}/admin/change-password`, {
+    method: 'POST',
+    headers: { Cookie: cookiePair, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      currentPassword: 'Admin-password-1',
+      newPassword: 'New-admin-password-2',
+      confirmPassword: 'New-admin-password-2',
+    }),
+  })
+  assert.equal(changed.status, 200)
+  assert.match(changed.headers.get('set-cookie') || '', /Max-Age=0/)
+})

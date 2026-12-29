@@ -1,7 +1,10 @@
 import cors from 'cors'
 import helmet from 'helmet'
+import { parseSessionCookie } from './auth.js'
 
 const VERCEL_DEPLOYMENT_HOST = /^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+vercel\.app$/
+const UNSAFE_HTTP_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE'])
+const CSRF_EXEMPT_PATHS = new Set(['/api/webhooks/razorpay', '/api/webhooks/shiprocket'])
 
 function getPreviewDeploymentOrigin(vercelEnv, vercelUrl) {
   if (vercelEnv !== 'preview' || typeof vercelUrl !== 'string' || !VERCEL_DEPLOYMENT_HOST.test(vercelUrl)) {
@@ -10,10 +13,59 @@ function getPreviewDeploymentOrigin(vercelEnv, vercelUrl) {
   return `https://${vercelUrl}`
 }
 
-export function createCorsMiddleware(frontendUrls, { vercelEnv, vercelUrl } = {}) {
+function buildAllowedOrigins(frontendUrls, { vercelEnv, vercelUrl } = {}) {
   const allowedOrigins = new Set(frontendUrls)
   const previewDeploymentOrigin = getPreviewDeploymentOrigin(vercelEnv, vercelUrl)
   if (previewDeploymentOrigin) allowedOrigins.add(previewDeploymentOrigin)
+  return allowedOrigins
+}
+
+function extractRefererOrigin(referer) {
+  if (typeof referer !== 'string' || !referer.trim()) return null
+  try {
+    return new URL(referer).origin
+  } catch {
+    return null
+  }
+}
+
+function getRequestHostOrigin(request) {
+  const host = request.get('host')
+  if (typeof host !== 'string' || !host.trim()) return null
+  const protocol = request.protocol === 'https' ? 'https' : 'http'
+  try {
+    return new URL(`${protocol}://${host.trim()}`).origin
+  } catch {
+    return null
+  }
+}
+
+export function createCsrfOriginMiddleware(frontendUrls, { vercelEnv, vercelUrl } = {}) {
+  const allowedOrigins = buildAllowedOrigins(frontendUrls, { vercelEnv, vercelUrl })
+
+  return (request, response, next) => {
+    if (!UNSAFE_HTTP_METHODS.has(request.method)) return next()
+    const pathname = (request.path || '').replace(/\/+$/, '') || '/'
+    if (CSRF_EXEMPT_PATHS.has(pathname)) return next()
+    if (!parseSessionCookie(request)) return next()
+
+    const fetchSite = (request.get('sec-fetch-site') || '').trim().toLowerCase()
+    if (fetchSite === 'cross-site') {
+      return response.status(403).json({ error: { message: 'Cross-site request blocked.' } })
+    }
+
+    const originHeader = (request.get('origin') || '').trim()
+    const candidateOrigin = originHeader || extractRefererOrigin(request.get('referer'))
+    const sameOrigin = getRequestHostOrigin(request)
+    if (!candidateOrigin || (!allowedOrigins.has(candidateOrigin) && candidateOrigin !== sameOrigin)) {
+      return response.status(403).json({ error: { message: 'Request origin could not be verified.' } })
+    }
+    return next()
+  }
+}
+
+export function createCorsMiddleware(frontendUrls, { vercelEnv, vercelUrl } = {}) {
+  const allowedOrigins = buildAllowedOrigins(frontendUrls, { vercelEnv, vercelUrl })
 
   const corsMiddleware = cors({
     origin(origin, callback) {

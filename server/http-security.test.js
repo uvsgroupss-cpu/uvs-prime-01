@@ -5,6 +5,7 @@ import {
   configureApiProxyTrust,
   createApiSecurityMiddleware,
   createCorsMiddleware,
+  createCsrfOriginMiddleware,
   resolveTrustVercelProxy,
   shouldEnableHsts,
 } from './http-security.js'
@@ -221,4 +222,37 @@ test('HSTS is emitted only when explicitly enabled for HTTPS production', async 
   const hsts = enabledResponse.headers.get('strict-transport-security')
   assert.equal(hsts, 'max-age=15552000')
   assert.equal(/includeSubDomains/i.test(hsts), false)
+})
+
+test('CSRF origin check blocks cross-site and originless cookie mutations while allowing same-origin, Bearer, and webhooks', async (t) => {
+  const allowedOrigin = 'https://store.example.test'
+  const cookieHeader = 'uvsprime_session=synthetic-session-cookie'
+  const url = await withTestServer(t, (app) => {
+    app.use(createCsrfOriginMiddleware([allowedOrigin], {
+      vercelEnv: 'preview',
+      vercelUrl: 'uvs-frontend-preview-abc123.vercel.app',
+    }))
+    app.post('/api/orders', (_req, res) => res.json({ ok: true }))
+    app.get('/api/orders', (_req, res) => res.json({ ok: true }))
+    app.post('/api/webhooks/razorpay', (_req, res) => res.json({ ok: true }))
+  })
+
+  // Safe GET with cookie passes without Origin
+  assert.equal((await fetch(`${url}/api/orders`, { headers: { Cookie: cookieHeader } })).status, 200)
+  // Bearer-only mutation without cookie passes without Origin
+  assert.equal((await fetch(`${url}/api/orders`, { method: 'POST', headers: { Authorization: 'Bearer abc' } })).status, 200)
+  // Webhook mutation bypasses CSRF origin check
+  assert.equal((await fetch(`${url}/api/webhooks/razorpay`, { method: 'POST', headers: { Cookie: cookieHeader } })).status, 200)
+  // Cookie mutation with no Origin or Referer -> 403
+  assert.equal((await fetch(`${url}/api/orders`, { method: 'POST', headers: { Cookie: cookieHeader } })).status, 403)
+  // Cookie mutation from untrusted Origin -> 403
+  assert.equal((await fetch(`${url}/api/orders`, { method: 'POST', headers: { Cookie: cookieHeader, Origin: 'https://evil.example.test' } })).status, 403)
+  // Cookie mutation with Sec-Fetch-Site: cross-site -> 403
+  assert.equal((await fetch(`${url}/api/orders`, { method: 'POST', headers: { Cookie: cookieHeader, Origin: allowedOrigin, 'Sec-Fetch-Site': 'cross-site' } })).status, 403)
+  // Cookie mutation from configured allowed Origin -> 200
+  assert.equal((await fetch(`${url}/api/orders`, { method: 'POST', headers: { Cookie: cookieHeader, Origin: allowedOrigin } })).status, 200)
+  // Cookie mutation from Preview deployment Origin -> 200
+  assert.equal((await fetch(`${url}/api/orders`, { method: 'POST', headers: { Cookie: cookieHeader, Origin: 'https://uvs-frontend-preview-abc123.vercel.app' } })).status, 200)
+  // Cookie mutation with trusted Referer when Origin absent -> 200
+  assert.equal((await fetch(`${url}/api/orders`, { method: 'POST', headers: { Cookie: cookieHeader, Referer: `${allowedOrigin}/checkout` } })).status, 200)
 })

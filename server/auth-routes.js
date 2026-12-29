@@ -3,7 +3,7 @@ import bcrypt from 'bcryptjs'
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto'
 import { OAuth2Client } from 'google-auth-library'
 import { z } from 'zod'
-import { createOpaqueToken, createSession, hashToken } from './auth.js'
+import { clearSessionCookie, createOpaqueToken, createSession, hashToken, setSessionCookie } from './auth.js'
 import { passwordResetEmailConfigured, sendPasswordResetEmail } from './email.js'
 import { hashPassword, passwordSchema } from './password.js'
 import {
@@ -138,9 +138,10 @@ export function createSupplementaryAuthRouter({
         throw error
       }
       const session = await createSession(tx, user.id)
-      return { user, token: session.token }
+      return { user, session }
     })
-    response.json({ data: { user: { id: result.user.id, name: result.user.name, email: result.user.email }, token: result.token } })
+    setSessionCookie(response, result.session)
+    response.json({ data: { user: { id: result.user.id, name: result.user.name, email: result.user.email }, token: result.session.token } })
   }))
 
   router.post('/admin-login', asyncRoute(async (request, response) => {
@@ -157,6 +158,7 @@ export function createSupplementaryAuthRouter({
       return response.status(401).json({ error: { message: 'Admin email, user ID, or password is incorrect.' } })
     }
     const session = await createSession(prisma, user.id)
+    setSessionCookie(response, session)
     response.json({ data: { user: { id: user.id, name: user.name, email: user.email }, token: session.token } })
   }))
 
@@ -215,6 +217,7 @@ export function createSupplementaryAuthRouter({
       throw error
     }
 
+    if (emailChanged) clearSessionCookie(response)
     response.json({
       data: {
         message: emailChanged
@@ -262,6 +265,7 @@ export function createSupplementaryAuthRouter({
         })
       }
     })
+    clearSessionCookie(response)
     response.json({
       data: { message: adminOnly ? 'Password updated. All sessions have been signed out; log in again.' : 'Password updated. Please sign in again.' },
     })

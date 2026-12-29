@@ -4,6 +4,8 @@ const SESSION_LIFETIME_MS = 7 * 24 * 60 * 60 * 1000
 const JWT_ISSUER = 'uvsprime-api'
 const JWT_AUDIENCE = 'uvsprime-customer-api'
 const JWT_CLOCK_SKEW_SECONDS = 30
+export const SESSION_COOKIE_NAME = 'uvsprime_session'
+const SESSION_COOKIE_PATH = '/api'
 
 function authError(message, status = 401) {
   const error = new Error(message)
@@ -106,18 +108,81 @@ export async function createSession(prisma, userId) {
   return session
 }
 
+export function shouldUseSecureCookie(env = process.env) {
+  return env.NODE_ENV === 'production'
+    || env.VERCEL_ENV === 'preview'
+    || env.VERCEL_ENV === 'production'
+}
+
+function serializeSessionCookie(value, { maxAgeSeconds, expires, env = process.env }) {
+  const parts = [
+    `${SESSION_COOKIE_NAME}=${encodeURIComponent(value)}`,
+    `Path=${SESSION_COOKIE_PATH}`,
+    'HttpOnly',
+    'SameSite=Lax',
+    `Max-Age=${Math.max(0, Math.floor(maxAgeSeconds))}`,
+    `Expires=${expires.toUTCString()}`,
+  ]
+  if (shouldUseSecureCookie(env)) parts.push('Secure')
+  return parts.join('; ')
+}
+
+export function setSessionCookie(response, { token, expiresAt }, env = process.env) {
+  if (!response?.append || typeof token !== 'string' || !token) return
+  const expires = expiresAt instanceof Date ? expiresAt : new Date(expiresAt)
+  const maxAgeSeconds = Math.max(0, Math.floor((expires.getTime() - Date.now()) / 1000))
+  response.append('Set-Cookie', serializeSessionCookie(token, { maxAgeSeconds, expires, env }))
+}
+
+export function clearSessionCookie(response, env = process.env) {
+  if (!response?.append) return
+  response.append('Set-Cookie', serializeSessionCookie('', {
+    maxAgeSeconds: 0,
+    expires: new Date(0),
+    env,
+  }))
+}
+
+export function parseSessionCookie(request) {
+  const cookieHeader = typeof request?.get === 'function' ? request.get('cookie') : request?.headers?.cookie
+  if (typeof cookieHeader !== 'string' || !cookieHeader.trim()) return null
+  const prefix = `${SESSION_COOKIE_NAME}=`
+  for (const rawPart of cookieHeader.split(';')) {
+    const part = rawPart.trim()
+    if (!part.startsWith(prefix)) continue
+    const rawValue = part.slice(prefix.length)
+    if (!rawValue) return null
+    try {
+      const decoded = decodeURIComponent(rawValue).trim()
+      if (!decoded || /\s/.test(decoded)) return null
+      return decoded
+    } catch {
+      return null
+    }
+  }
+  return null
+}
+
+function extractRequestAuthToken(request) {
+  const authorization = request.get('authorization') || ''
+  const match = /^Bearer\s+(\S+)$/i.exec(authorization)
+  if (match) return { token: match[1], source: 'bearer' }
+  const cookieToken = parseSessionCookie(request)
+  if (cookieToken) return { token: cookieToken, source: 'cookie' }
+  return null
+}
+
 export function createAuthMiddleware(prisma) {
   return async function authenticate(request, _response, next) {
     try {
-      const authorization = request.get('authorization') || ''
-      const match = /^Bearer\s+(\S+)$/i.exec(authorization)
-      if (!match) {
+      const extracted = extractRequestAuthToken(request)
+      if (!extracted) {
         throw authError('Sign in to continue.')
       }
 
-      const claims = verifySessionToken(match[1])
+      const claims = verifySessionToken(extracted.token)
       const session = await prisma.authSession.findUnique({
-        where: { tokenHash: hashToken(match[1]) },
+        where: { tokenHash: hashToken(extracted.token) },
         include: { user: { select: { id: true, email: true, name: true, role: true } } },
       })
       if (!session || session.revokedAt || session.expiresAt <= new Date() || !session.user) {
@@ -129,6 +194,7 @@ export function createAuthMiddleware(prisma) {
 
       request.user = session.user
       request.authSession = { id: session.id }
+      request.authSource = extracted.source
       next()
     } catch (error) {
       next(error)
@@ -139,7 +205,7 @@ export function createAuthMiddleware(prisma) {
 export function createOptionalAuthMiddleware(prisma) {
   const authenticate = createAuthMiddleware(prisma)
   return function optionallyAuthenticate(request, response, next) {
-    if (!(request.get('authorization') || '').trim()) return next()
+    if (!(request.get('authorization') || '').trim() && !parseSessionCookie(request)) return next()
     authenticate(request, response, next)
   }
 }

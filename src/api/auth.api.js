@@ -25,8 +25,8 @@ export function resetPassword(body) {
   return apiRequest('/auth/reset-password', { method: 'POST', body })
 }
 
-export function getCurrentUser() {
-  return apiRequest('/auth/me')
+export function getCurrentUser(options) {
+  return apiRequest('/auth/me', options)
 }
 
 export function updateCurrentUser(body) {

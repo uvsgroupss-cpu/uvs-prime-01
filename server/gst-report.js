@@ -1,4 +1,5 @@
-import ExcelJS from 'exceljs'
+import writeExcelFile from 'write-excel-file/node'
+import { meta } from 'write-excel-file/features'
 import { SUPPORTED_GST_RATES } from './gst.js'
 
 const SALES_REGISTER_COLUMNS = [
@@ -171,87 +172,140 @@ export function buildGstReport(orders, period, filters = {}) {
   }
 }
 
-function styleHeader(row) {
-  row.height = 30
-  row.eachCell((cell) => {
-    cell.font = { bold: true, color: { argb: 'FFFFFFFF' }, size: 10 }
-    cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF263B55' } }
-    cell.alignment = { vertical: 'middle', wrapText: true }
-    cell.border = { bottom: { style: 'thin', color: { argb: 'FFB9C6D5' } } }
-  })
+const CURRENCY_FORMAT = '₹#,##0.00;[Red]-₹#,##0.00;–'
+const DATE_FORMAT = 'dd mmm yyyy'
+const PERCENT_FORMAT = '0%'
+const QUANTITY_FORMAT = '#,##0.00'
+const ZEBRA_BG = '#F5F8FB'
+const HEADER_BG = '#263B55'
+const HEADER_BORDER = '#B9C6D5'
+const TITLE_COLOR = '#192D46'
+const SUBTITLE_COLOR = '#65758A'
+
+function columnLetter(columnNumber) {
+  let num = columnNumber
+  let letter = ''
+  while (num > 0) {
+    const remainder = (num - 1) % 26
+    letter = String.fromCharCode(65 + remainder) + letter
+    num = Math.floor((num - 1) / 26)
+  }
+  return letter
 }
 
-function titleRows(sheet, title, period, finalColumn) {
-  sheet.mergeCells(1, 1, 1, finalColumn)
-  sheet.getCell(1, 1).value = title
-  sheet.getCell(1, 1).font = { bold: true, size: 16, color: { argb: 'FF192D46' } }
-  sheet.getRow(1).height = 28
-  sheet.mergeCells(2, 1, 2, finalColumn)
-  sheet.getCell(2, 1).value = `Reporting period: ${period.startDate} to ${period.endDate} (UTC) · Internal accounting report; not an official GST return`
-  sheet.getCell(2, 1).font = { italic: true, size: 9, color: { argb: 'FF65758A' } }
-  sheet.getRow(2).height = 22
-}
-
-function applyCurrencyFormat(sheet, columns, firstRow = 5) {
-  for (const column of columns) {
-    for (let row = firstRow; row <= sheet.rowCount; row += 1) {
-      sheet.getCell(row, column).numFmt = '₹#,##0.00;[Red]-₹#,##0.00;–'
-    }
+function autoFilterFeature(rangesBySheetIndex) {
+  return {
+    files: {
+      transform: {
+        'xl/worksheets/sheet{id}.xml': {
+          transform(xml, _sheetOptions, { sheetIndex }) {
+            const ref = rangesBySheetIndex[sheetIndex]
+            if (!ref || !xml.includes('</sheetData>')) return xml
+            return xml.replace('</sheetData>', `</sheetData><autoFilter ref="${ref}"/>`)
+          },
+        },
+      },
+    },
   }
 }
 
-export async function generateGstWorkbook(report) {
-  const workbook = new ExcelJS.Workbook()
-  workbook.creator = 'UVS Prime'
-  workbook.subject = 'Internal GST sales and accounting report'
-  workbook.title = `GST Sales Register ${report.period.startDate} to ${report.period.endDate}`
-  workbook.created = new Date()
-  workbook.modified = workbook.created
+function emptyCell(extra = {}) {
+  return { value: null, ...extra }
+}
 
-  const register = workbook.addWorksheet('GST Sales Register')
-  register.views = [{ state: 'frozen', ySplit: 4 }]
-  titleRows(register, 'UVS PRIME · GST SALES REGISTER', report.period, SALES_REGISTER_COLUMNS.length)
-  register.addRow([])
-  register.addRow(SALES_REGISTER_COLUMNS)
-  styleHeader(register.getRow(4))
+function titleRow(title, columnCount) {
+  return [{
+    value: title,
+    type: String,
+    columnSpan: columnCount,
+    fontWeight: 'bold',
+    fontSize: 16,
+    textColor: TITLE_COLOR,
+    height: 28,
+    alignVertical: 'center',
+  }]
+}
+
+function subtitleRow(period, columnCount) {
+  return [{
+    value: `Reporting period: ${period.startDate} to ${period.endDate} (UTC) · Internal accounting report; not an official GST return`,
+    type: String,
+    columnSpan: columnCount,
+    fontStyle: 'italic',
+    fontSize: 9,
+    textColor: SUBTITLE_COLOR,
+    height: 22,
+    alignVertical: 'center',
+  }]
+}
+
+function headerRow(labels) {
+  return labels.map((label) => ({
+    value: label,
+    type: String,
+    fontWeight: 'bold',
+    fontSize: 10,
+    textColor: '#FFFFFF',
+    backgroundColor: HEADER_BG,
+    alignVertical: 'center',
+    wrap: true,
+    height: 30,
+    bottomBorderStyle: 'thin',
+    bottomBorderColor: HEADER_BORDER,
+  }))
+}
+
+function typedCell(value, options = {}) {
+  if (value === null || value === undefined || value === '') {
+    return emptyCell(options.backgroundColor ? { backgroundColor: options.backgroundColor } : {})
+  }
+  if (value instanceof Date) {
+    return { value, type: Date, ...options }
+  }
+  if (typeof value === 'number') {
+    return { value, type: Number, ...options }
+  }
+  return { value: String(value), type: String, ...options }
+}
+
+export async function generateGstWorkbook(report) {
+  const now = new Date()
   const registerKeys = [
     'invoiceNumber', 'invoiceDate', 'orderId', 'customerName', 'customerGstin', 'billingState',
     'placeOfSupply', 'hsnSac', 'itemName', 'quantity', 'inclusiveUnitPrice', 'taxableValue',
     'gstRate', 'cgst', 'sgst', 'igst', 'totalGst', 'discount', 'shipping', 'invoiceTotal',
     'paymentStatus', 'orderStatus',
   ]
-  for (const row of report.rows) {
-    register.addRow(registerKeys.map((key) => {
-      if (key === 'gstRate' && row[key] !== null) return row[key] / 100
-      if (key === 'invoiceDate') return new Date(row[key])
-      return row[key]
-    }))
-  }
-  register.columns = SALES_REGISTER_COLUMNS.map((header, index) => ({
-    header,
-    key: registerKeys[index],
-    width: [20, 14, 25, 22, 18, 18, 18, 14, 30, 10, 19, 17, 12, 15, 15, 15, 15, 15, 15, 16, 17, 17][index],
-  }))
-  register.autoFilter = {
-    from: 'A4',
-    to: `${register.getColumn(SALES_REGISTER_COLUMNS.length).letter}${Math.max(4, register.rowCount)}`,
-  }
-  register.getColumn(2).numFmt = 'dd mmm yyyy'
-  register.getColumn(13).numFmt = '0%'
-  register.getColumn(10).numFmt = '#,##0.00'
-  applyCurrencyFormat(register, [11, 12, 14, 15, 16, 17, 18, 19, 20])
-  register.eachRow((row, rowNumber) => {
-    if (rowNumber > 4 && rowNumber % 2 === 0) {
-      row.eachCell((cell) => { cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF5F8FB' } } })
-    }
-  })
+  const currencyColumns = new Set([10, 11, 13, 14, 15, 16, 17, 18, 19])
+  const registerData = [
+    titleRow('UVS PRIME · GST SALES REGISTER', SALES_REGISTER_COLUMNS.length),
+    subtitleRow(report.period, SALES_REGISTER_COLUMNS.length),
+    [],
+    headerRow(SALES_REGISTER_COLUMNS),
+    ...report.rows.map((row, rowIndex) => {
+      const rowNumber = rowIndex + 5
+      const backgroundColor = rowNumber % 2 === 0 ? ZEBRA_BG : undefined
+      return registerKeys.map((key, colIndex) => {
+        const style = backgroundColor ? { backgroundColor } : {}
+        if (key === 'invoiceDate') {
+          return typedCell(new Date(row[key]), { format: DATE_FORMAT, ...style })
+        }
+        if (key === 'gstRate') {
+          return typedCell(row[key] === null ? null : row[key] / 100, { format: PERCENT_FORMAT, ...style })
+        }
+        if (key === 'quantity') {
+          return typedCell(row[key], { format: QUANTITY_FORMAT, ...style })
+        }
+        if (currencyColumns.has(colIndex)) {
+          return typedCell(row[key], { format: CURRENCY_FORMAT, ...style })
+        }
+        return typedCell(row[key], style)
+      })
+    }),
+  ]
+  const registerWidths = [20, 14, 25, 22, 18, 18, 18, 14, 30, 10, 19, 17, 12, 15, 15, 15, 15, 15, 15, 16, 17, 17]
+  const registerAutoFilter = `A4:${columnLetter(SALES_REGISTER_COLUMNS.length)}${Math.max(4, registerData.length)}`
 
-  const summary = workbook.addWorksheet('GST Summary')
-  summary.views = [{ state: 'frozen', ySplit: 4 }]
-  titleRows(summary, 'UVS PRIME · GST SUMMARY', report.period, SUMMARY_COLUMNS.length)
-  summary.addRow([])
-  summary.addRow(['Metric', 'Value'])
-  styleHeader(summary.getRow(4))
   const overallValues = [
     ['Total Sales / Invoice Value', report.summary.totalSales],
     ['Taxable Sales (stored snapshots)', report.summary.taxableSales],
@@ -262,62 +316,83 @@ export async function generateGstWorkbook(report) {
     ['Orders included', report.summary.orderCount],
     ['Items with unavailable GST snapshot', report.summary.unavailableTaxItems],
   ]
-  for (const row of overallValues) summary.addRow(row)
-  summary.getRow(4).getCell(1).value = 'Overall Report Metric'
-  summary.getRow(4).getCell(2).value = 'Value'
-  const rateHeaderRow = summary.rowCount + 2
-  summary.addRow([])
-  summary.addRow(SUMMARY_COLUMNS)
-  styleHeader(summary.getRow(rateHeaderRow))
+  const summaryData = [
+    titleRow('UVS PRIME · GST SUMMARY', SUMMARY_COLUMNS.length),
+    subtitleRow(report.period, SUMMARY_COLUMNS.length),
+    [],
+    headerRow(['Overall Report Metric', 'Value']),
+    ...overallValues.map(([label, value], index) => [
+      typedCell(label),
+      typedCell(value, index < 6 ? { format: CURRENCY_FORMAT } : {}),
+    ]),
+    [],
+  ]
+  const rateHeaderRow = summaryData.length + 1
+  summaryData.push(headerRow(SUMMARY_COLUMNS))
   for (const rate of report.rates) {
-    summary.addRow([
-      rate.gstRate / 100,
-      rate.taxableValue,
-      null,
-      null,
-      null,
-      rate.totalGst,
-      null,
+    summaryData.push([
+      typedCell(rate.gstRate / 100, { format: PERCENT_FORMAT }),
+      typedCell(rate.taxableValue, { format: CURRENCY_FORMAT }),
+      emptyCell(),
+      emptyCell(),
+      emptyCell(),
+      typedCell(rate.totalGst, { format: CURRENCY_FORMAT }),
+      emptyCell(),
     ])
   }
-  const totalRow = summary.addRow([
-    'Total',
-    report.summary.taxableSales,
-    null,
-    null,
-    null,
-    report.summary.totalGst,
-    report.summary.totalSales,
+  const totalRowNumber = summaryData.length + 1
+  summaryData.push([
+    typedCell('Total', { fontWeight: 'bold' }),
+    typedCell(report.summary.taxableSales, { fontWeight: 'bold', format: CURRENCY_FORMAT }),
+    emptyCell(),
+    emptyCell(),
+    emptyCell(),
+    typedCell(report.summary.totalGst, { fontWeight: 'bold', format: CURRENCY_FORMAT }),
+    typedCell(report.summary.totalSales, { fontWeight: 'bold', format: CURRENCY_FORMAT }),
   ])
-  totalRow.font = { bold: true }
-  summary.autoFilter = { from: `A${rateHeaderRow}`, to: `G${totalRow.number - 1}` }
-  const notesStart = summary.rowCount + 2
-  summary.addRow([])
-  summary.getCell(notesStart, 1).value = 'Report limitations'
-  summary.getCell(notesStart, 1).font = { bold: true, color: { argb: 'FF263B55' } }
+  summaryData.push([])
+  summaryData.push([{
+    value: 'Report limitations',
+    type: String,
+    fontWeight: 'bold',
+    textColor: HEADER_BG,
+  }])
   for (const limitation of report.limitations) {
-    summary.addRow([limitation])
-    summary.mergeCells(summary.rowCount, 1, summary.rowCount, SUMMARY_COLUMNS.length)
-    summary.getCell(summary.rowCount, 1).alignment = { wrapText: true, vertical: 'top' }
+    summaryData.push([{
+      value: limitation,
+      type: String,
+      columnSpan: SUMMARY_COLUMNS.length,
+      wrap: true,
+      alignVertical: 'top',
+    }])
   }
-  summary.columns = [
-    { width: 48 },
-    { width: 22 },
-    { width: 18 },
-    { width: 18 },
-    { width: 18 },
-    { width: 20 },
-    { width: 24 },
-  ]
-  for (let row = 5; row <= summary.rowCount; row += 1) {
-    for (let column = 2; column <= SUMMARY_COLUMNS.length; column += 1) {
-      summary.getCell(row, column).numFmt = '₹#,##0.00;[Red]-₹#,##0.00;–'
-    }
-  }
-  summary.getColumn(1).numFmt = '0%'
-  summary.getCell(rateHeaderRow, 1).numFmt = '@'
-  summary.getCell(totalRow.number, 1).numFmt = '@'
-  summary.getRow(totalRow.number).getCell(1).value = 'Total'
+  const summaryAutoFilter = `A${rateHeaderRow}:G${Math.max(rateHeaderRow, totalRowNumber - 1)}`
 
-  return Buffer.from(await workbook.xlsx.writeBuffer())
+  const buffer = await writeExcelFile([
+    {
+      sheet: 'GST Sales Register',
+      data: registerData,
+      columns: registerWidths.map((width) => ({ width })),
+      stickyRowsCount: 4,
+    },
+    {
+      sheet: 'GST Summary',
+      data: summaryData,
+      columns: [48, 22, 18, 18, 18, 20, 24].map((width) => ({ width })),
+      stickyRowsCount: 4,
+    },
+  ], {
+    features: [
+      meta({
+        creator: 'UVS Prime',
+        subject: 'Internal GST sales and accounting report',
+        title: `GST Sales Register ${report.period.startDate} to ${report.period.endDate}`,
+        created: now,
+        modified: now,
+      }),
+      autoFilterFeature([registerAutoFilter, summaryAutoFilter]),
+    ],
+  }).toBuffer()
+
+  return Buffer.from(buffer)
 }

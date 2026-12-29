@@ -29,7 +29,7 @@ const VendorOrderList = lazy(() => import('./components/vendor/VendorOrderList')
 const VendorOrderDetail = lazy(() => import('./components/vendor/VendorOrderDetail'))
 import VendorNavigation from './components/vendor/VendorNavigation'
 import { formatPrice, hasGenuineDiscount, productRouteSlug } from './data/storeUtils'
-import { apiConfigured, apiRequest, getAuthToken, saveAuthToken } from './api/client'
+import { apiConfigured, apiRequest, saveAuthToken } from './api/client'
 import { requestReference } from './api/request-reference.js'
 import { getCategories, getProductBySlug, getProductDiscovery, getProducts } from './api/products.api'
 import { getCurrentUser, logoutCustomer as revokeCustomerSession } from './api/auth.api'
@@ -203,7 +203,7 @@ function App() {
   const [productDetailState, setProductDetailState] = useState({ key: '', status: 'loading', error: '' })
   const [productDetailRetry, setProductDetailRetry] = useState(0)
   const [currentUser, setCurrentUser] = useState(null)
-  const [authLoading, setAuthLoading] = useState(() => apiConfigured && Boolean(getAuthToken()))
+  const [authLoading, setAuthLoading] = useState(() => apiConfigured)
   const [adminStatus, setAdminStatus] = useState('loading')
   const [adminIdentity, setAdminIdentity] = useState(null)
   const [adminError, setAdminError] = useState('')
@@ -895,9 +895,9 @@ function App() {
   }, [route, productDetailRetry, demoCatalogActive])
 
   useEffect(() => {
-    if (!apiConfigured || !getAuthToken()) return undefined
+    if (!apiConfigured) return undefined
     let active = true
-    getCurrentUser()
+    getCurrentUser({ skipUnauthorizedRedirect: true })
       .then(async (user) => {
         if (!active) return
         try {
@@ -1204,10 +1204,10 @@ function App() {
     return true
   }
 
-  async function handleAuthenticated({ user, token }) {
-    saveAuthToken(token)
+  async function handleAuthenticated({ user }) {
+    saveAuthToken(null)
     if (apiConfigured) {
-      const initialProfile = user?.id && user?.email ? user : await getCurrentUser().catch((error) => {
+      const initialProfile = user?.id && user?.email ? user : await getCurrentUser({ skipUnauthorizedRedirect: true }).catch((error) => {
         if (error.status === 401) {
           saveAuthToken(null)
           if (!localStorage.getItem(CUSTOMER_DATA_OWNER_KEY)) localStorage.setItem(CUSTOMER_DATA_OWNER_KEY, 'unknown')
@@ -1267,8 +1267,8 @@ function App() {
     navigate(returnTo === '/checkout' || /^\/account\/orders\/[^/]+$/.test(returnTo || '') ? returnTo : '/account')
   }
 
-  async function handleAdminAuthenticated({ token }) {
-    saveAuthToken(token)
+  async function handleAdminAuthenticated() {
+    saveAuthToken(null)
     try {
       const identity = await getAdminIdentity()
       if (identity.role !== 'admin') {

@@ -1,10 +1,87 @@
 import assert from 'node:assert/strict'
 import { createServer } from 'node:http'
-import ExcelJS from 'exceljs'
+import { inflateRawSync } from 'node:zlib'
 import express from 'express'
 import test from 'node:test'
 import { createAdminMiddleware, createAuthMiddleware, hashToken } from './auth.js'
 import { createAdminRouter } from './admin-routes.js'
+
+function readZipEntries(buffer) {
+  const entries = new Map()
+  // Locate End of Central Directory (handles streaming ZIPs with data descriptors)
+  let eocdOffset = -1
+  for (let i = buffer.length - 22; i >= Math.max(0, buffer.length - 65557); i -= 1) {
+    if (buffer.readUInt32LE(i) === 0x06054b50) {
+      eocdOffset = i
+      break
+    }
+  }
+  if (eocdOffset === -1) throw new Error('Invalid ZIP buffer: EOCD not found')
+  const cdCount = buffer.readUInt16LE(eocdOffset + 10)
+  let cdOffset = buffer.readUInt32LE(eocdOffset + 16)
+  for (let entryIndex = 0; entryIndex < cdCount; entryIndex += 1) {
+    if (buffer.readUInt32LE(cdOffset) !== 0x02014b50) break
+    const compression = buffer.readUInt16LE(cdOffset + 10)
+    const compressedSize = buffer.readUInt32LE(cdOffset + 20)
+    const nameLength = buffer.readUInt16LE(cdOffset + 28)
+    const extraLength = buffer.readUInt16LE(cdOffset + 30)
+    const commentLength = buffer.readUInt16LE(cdOffset + 32)
+    const localHeaderOffset = buffer.readUInt32LE(cdOffset + 42)
+    const name = buffer.subarray(cdOffset + 46, cdOffset + 46 + nameLength).toString('utf8')
+    const localNameLength = buffer.readUInt16LE(localHeaderOffset + 26)
+    const localExtraLength = buffer.readUInt16LE(localHeaderOffset + 28)
+    const dataStart = localHeaderOffset + 30 + localNameLength + localExtraLength
+    const raw = buffer.subarray(dataStart, dataStart + compressedSize)
+    const data = compression === 8 ? inflateRawSync(raw) : raw
+    entries.set(name, data.toString('utf8'))
+    cdOffset += 46 + nameLength + extraLength + commentLength
+  }
+  return entries
+}
+
+function unescapeXml(value) {
+  return value
+    .replaceAll('&lt;', '<')
+    .replaceAll('&gt;', '>')
+    .replaceAll('&quot;', '"')
+    .replaceAll('&apos;', "'")
+    .replaceAll('&amp;', '&')
+}
+
+function parseSharedStrings(xml) {
+  if (!xml) return []
+  return [...xml.matchAll(/<si>([\s\S]*?)<\/si>/g)].map(([, inner]) =>
+    [...inner.matchAll(/<t(?:\s[^>]*)?>([\s\S]*?)<\/t>/g)].map(([, text]) => unescapeXml(text)).join(''))
+}
+
+function parseSheetCells(xml, sharedStrings) {
+  const cells = new Map()
+  let maxRow = 0
+  for (const [, attrs, body] of xml.matchAll(/<c\s+([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g)) {
+    const ref = /\br="([A-Z]+)(\d+)"/.exec(attrs)
+    if (!ref) continue
+    const address = `${ref[1]}${ref[2]}`
+    const rowNumber = Number(ref[2])
+    if (rowNumber > maxRow) maxRow = rowNumber
+    if (!body) continue
+    const typeMatch = /\bt="([^"]+)"/.exec(attrs)
+    const type = typeMatch?.[1] || 'n'
+    let value = null
+    if (type === 'inlineStr') {
+      value = [...body.matchAll(/<t(?:\s[^>]*)?>([\s\S]*?)<\/t>/g)].map(([, t]) => unescapeXml(t)).join('')
+    } else {
+      const valueMatch = /<v>([\s\S]*?)<\/v>/.exec(body)
+      if (valueMatch) {
+        const raw = unescapeXml(valueMatch[1])
+        if (type === 's') value = sharedStrings[Number(raw)] ?? null
+        else if (type === 'str') value = raw
+        else value = Number(raw)
+      }
+    }
+    cells.set(address, value)
+  }
+  return { cells, maxRow }
+}
 
 function bearer(token) {
   return { Authorization: `Bearer ${token}` }
@@ -179,34 +256,42 @@ test('GST Excel download has exactly two sheets and reconciles with the report A
   assert.equal(response.status, 200, await response.clone().text())
   assert.match(response.headers.get('content-type'), /spreadsheetml\.sheet/)
 
-  const workbook = new ExcelJS.Workbook()
-  await workbook.xlsx.load(Buffer.from(await response.arrayBuffer()))
-  assert.deepEqual(workbook.worksheets.map((sheet) => sheet.name), ['GST Sales Register', 'GST Summary'])
-  const register = workbook.getWorksheet('GST Sales Register')
-  assert.equal(register.getCell(4, 1).value, 'Invoice Number')
-  assert.equal(register.rowCount, apiData.rows.length + 4)
+  const entries = readZipEntries(Buffer.from(await response.arrayBuffer()))
+  const workbookXml = entries.get('xl/workbook.xml')
+  assert.ok(workbookXml)
+  const sheetNames = [...workbookXml.matchAll(/<sheet\b[^>]*\bname="([^"]+)"/g)].map(([, name]) => unescapeXml(name))
+  assert.deepEqual(sheetNames, ['GST Sales Register', 'GST Summary'])
+
+  const sharedStrings = parseSharedStrings(entries.get('xl/sharedStrings.xml'))
+  const registerXml = entries.get('xl/worksheets/sheet1.xml')
+  const register = parseSheetCells(registerXml, sharedStrings)
+  assert.equal(register.cells.get('A4'), 'Invoice Number')
+  assert.equal(register.maxRow, apiData.rows.length + 4)
   for (const [index, row] of apiData.rows.entries()) {
     const excelRow = index + 5
-    assert.equal(register.getCell(excelRow, 1).value, row.invoiceNumber)
-    assert.equal(register.getCell(excelRow, 3).value, row.orderId)
-    assert.equal(register.getCell(excelRow, 9).value, row.itemName)
-    assert.equal(Number(register.getCell(excelRow, 12).value) || null, row.taxableValue)
-    assert.equal(register.getCell(excelRow, 13).value === null ? null : Number(register.getCell(excelRow, 13).value) * 100, row.gstRate)
-    assert.equal(Number(register.getCell(excelRow, 17).value) || null, row.totalGst)
-    assert.equal(register.getCell(excelRow, 14).value, null)
+    assert.equal(register.cells.get(`A${excelRow}`), row.invoiceNumber)
+    assert.equal(register.cells.get(`C${excelRow}`), row.orderId)
+    assert.equal(register.cells.get(`I${excelRow}`), row.itemName)
+    assert.equal(register.cells.get(`L${excelRow}`) ?? null, row.taxableValue)
+    const gstCell = register.cells.get(`M${excelRow}`) ?? null
+    assert.equal(gstCell === null ? null : Math.round(gstCell * 100), row.gstRate)
+    assert.equal(register.cells.get(`Q${excelRow}`) ?? null, row.totalGst)
+    assert.equal(register.cells.get(`N${excelRow}`) ?? null, null)
   }
-  assert.equal(register.views[0].ySplit, 4)
-  assert.ok(register.autoFilter)
+  assert.match(registerXml, /ySplit="4"/)
+  assert.match(registerXml, /<autoFilter ref="A4:V\d+"\/>/)
 
-  const summary = workbook.getWorksheet('GST Summary')
-  const totalRow = summary.getRows(1, summary.rowCount).find((row) => row.getCell(1).value === 'Total')
-  assert.ok(totalRow)
-  assert.equal(Number(totalRow.getCell(2).value), apiData.summary.taxableSales)
-  assert.equal(Number(totalRow.getCell(6).value), apiData.summary.totalGst)
-  assert.equal(Number(totalRow.getCell(7).value), apiData.summary.totalSales)
+  const summaryXml = entries.get('xl/worksheets/sheet2.xml')
+  const summary = parseSheetCells(summaryXml, sharedStrings)
+  const totalEntry = [...summary.cells.entries()].find(([ref, value]) => /^A\d+$/.test(ref) && value === 'Total')
+  assert.ok(totalEntry)
+  const totalRowNum = totalEntry[0].slice(1)
+  assert.equal(summary.cells.get(`B${totalRowNum}`), apiData.summary.taxableSales)
+  assert.equal(summary.cells.get(`F${totalRowNum}`), apiData.summary.totalGst)
+  assert.equal(summary.cells.get(`G${totalRowNum}`), apiData.summary.totalSales)
   assert.equal(apiData.summary.totalSales, 1679)
   assert.equal(apiData.summary.totalGst, 185)
   assert.equal(apiData.summary.totalSales, 1179 + 500)
-  assert.equal(summary.getCell(15, 3).value, null)
-  assert.ok(summary.autoFilter)
+  assert.equal(summary.cells.get('C15') ?? null, null)
+  assert.match(summaryXml, /<autoFilter ref="A\d+:G\d+"\/>/)
 })
