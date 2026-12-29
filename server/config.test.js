@@ -757,10 +757,49 @@ test('production SMTP delivery requires valid SMTP credentials and a sender only
     PASSWORD_RESET_URL: 'https://store.example.test/reset-password',
   })
   assert.equal(config.email.mode, 'smtp')
+  assert.equal(config.email.smtpHost, 'smtp.hostinger.com')
   assert.equal(config.email.smtpPort, 465)
   assert.equal(config.email.smtpUser, 'mailer@example.test')
   assert.equal(config.email.senderDomain, 'example.test')
   assert.equal(config.email.passwordResetUrl, 'https://store.example.test/reset-password')
+
+  const gmailConfig = loadConfig({
+    NODE_ENV: 'production',
+    ...productionFrontend,
+    UVS_PROCESS_ROLE: 'api',
+    PAYMENT_MODE: 'mock',
+    DATABASE_URL: 'postgresql://localhost:5432/uvs_prime',
+    AUTH_JWT_SECRET: 'a'.repeat(32),
+    EMAIL_MODE: 'smtp',
+    SMTP_HOST: 'SMTP.GMAIL.COM',
+    SMTP_PORT: '465',
+    SMTP_USER: 'owner@gmail.com',
+    SMTP_PASS: 'synthetic-app-pass',
+    EMAIL_FROM: 'UVS Prime <owner@gmail.com>',
+    PUBLIC_SITE_URL: 'https://store.example.test',
+    PASSWORD_RESET_URL: 'https://store.example.test/reset-password',
+  })
+  assert.equal(gmailConfig.email.smtpHost, 'smtp.gmail.com')
+
+  assert.throws(
+    () => loadConfig({
+      NODE_ENV: 'production',
+      ...productionFrontend,
+      UVS_PROCESS_ROLE: 'api',
+      PAYMENT_MODE: 'mock',
+      DATABASE_URL: 'postgresql://localhost:5432/uvs_prime',
+      AUTH_JWT_SECRET: 'a'.repeat(32),
+      EMAIL_MODE: 'smtp',
+      SMTP_HOST: 'https://smtp.gmail.com:465',
+      SMTP_PORT: '465',
+      SMTP_USER: 'owner@gmail.com',
+      SMTP_PASS: 'synthetic-app-pass',
+      EMAIL_FROM: 'UVS Prime <owner@gmail.com>',
+      PUBLIC_SITE_URL: 'https://store.example.test',
+    }),
+    (error) => error instanceof ConfigurationError
+      && error.issues.some(({ field }) => field === 'SMTP_HOST'),
+  )
 
   assert.throws(
     () => loadConfig({

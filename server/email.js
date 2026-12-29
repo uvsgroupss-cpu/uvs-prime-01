@@ -1,7 +1,16 @@
 import nodemailer from 'nodemailer'
 import { PROVIDER_OUTCOMES } from './provider-outcomes.js'
 
-const SMTP_HOST = 'smtp.hostinger.com'
+const DEFAULT_SMTP_HOST = 'smtp.hostinger.com'
+const SMTP_HOST_PATTERN = /^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/i
+
+function resolveSmtpHost() {
+  const raw = process.env.SMTP_HOST
+  if (raw !== undefined && /[\r\n]/.test(raw)) return null
+  const value = raw?.trim() || DEFAULT_SMTP_HOST
+  if (!SMTP_HOST_PATTERN.test(value)) return null
+  return value.toLowerCase()
+}
 
 function emailMode() {
   const mode = process.env.EMAIL_MODE?.trim().toLowerCase() || 'mock'
@@ -16,7 +25,8 @@ function emailMode() {
 function emailConfigurationAvailable() {
   const port = Number(process.env.SMTP_PORT)
   return Boolean(
-    process.env.SMTP_USER?.trim()
+    resolveSmtpHost()
+    && process.env.SMTP_USER?.trim()
     && process.env.SMTP_PASS?.trim()
     && Number.isInteger(port)
     && port >= 1
@@ -325,8 +335,15 @@ export async function sendEmail({ to, subject, html, text, template = 'customer-
 
   try {
     const port = Number(process.env.SMTP_PORT)
+    const host = resolveSmtpHost()
+    if (!host) {
+      throw serviceUnavailable('Email delivery is not configured.', {
+        outcome: PROVIDER_OUTCOMES.CONFIRMED_UNSUCCESSFUL,
+        code: 'EMAIL_DELIVERY_NOT_CONFIGURED',
+      })
+    }
     const transporter = nodemailer.createTransport({
-      host: SMTP_HOST,
+      host,
       port,
       ...(port === 587 ? { secure: false, requireTLS: true } : { secure: true }),
       auth: {

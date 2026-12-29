@@ -433,6 +433,17 @@ function validateEmail(env, nodeEnv, issues) {
     'mock',
     issues,
   )
+  const rawSmtpHostUnchecked = env.SMTP_HOST
+  const rawSmtpHost = readValue(env, 'SMTP_HOST')
+  const smtpHostPattern = /^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/i
+  const smtpHostInvalid = typeof rawSmtpHostUnchecked === 'string'
+    && (/[\r\n]/.test(rawSmtpHostUnchecked) || (rawSmtpHost && !smtpHostPattern.test(rawSmtpHost)))
+  const smtpHost = rawSmtpHost && !smtpHostInvalid
+    ? rawSmtpHost.toLowerCase()
+    : smtpHostInvalid ? undefined : 'smtp.hostinger.com'
+  if (smtpHostInvalid && mode === 'smtp') {
+    addIssue(issues, 'SMTP_HOST', 'must be a valid SMTP hostname without protocol or port.')
+  }
   const smtpUser = readValue(env, 'SMTP_USER')
   const smtpPass = readValue(env, 'SMTP_PASS')
   const smtpPort = mode === 'smtp'
@@ -460,6 +471,7 @@ function validateEmail(env, nodeEnv, issues) {
 
   return {
     mode,
+    smtpHost,
     smtpPort,
     smtpUser,
     smtpPass,

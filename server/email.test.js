@@ -23,6 +23,7 @@ const ENVIRONMENT_KEYS = [
   'NODE_ENV',
   'VERCEL_ENV',
   'EMAIL_MODE',
+  'SMTP_HOST',
   'SMTP_PORT',
   'SMTP_USER',
   'SMTP_PASS',
@@ -67,6 +68,7 @@ test('SMTP submission on port 587 requires STARTTLS before authentication', asyn
     NODE_ENV: 'production', EMAIL_MODE: 'smtp', SMTP_PORT: '587',
     SMTP_USER: 'mailer@example.test', SMTP_PASS: 'test-only', EMAIL_FROM: 'store@example.test',
   }, () => withTransport((options) => {
+    assert.equal(options.host, 'smtp.hostinger.com')
     assert.equal(options.port, 587)
     assert.equal(options.secure, false)
     assert.equal(options.requireTLS, true)
@@ -75,6 +77,52 @@ test('SMTP submission on port 587 requires STARTTLS before authentication', asyn
     const result = await sendEmail({ to: 'buyer@example.test', subject: 'Order confirmed', html: '<p>Confirmed</p>', text: 'Confirmed' })
     assert.equal(result.delivered, true)
   }))
+})
+
+test('SMTP_HOST supports Gmail, Brevo, and Resend and rejects invalid hostnames', async () => {
+  const providers = [
+    { host: 'smtp.gmail.com', port: '465', secure: true, requireTLS: undefined, user: 'owner@gmail.com' },
+    { host: 'smtp-relay.brevo.com', port: '587', secure: false, requireTLS: true, user: 'brevo-login@example.test' },
+    { host: 'smtp.resend.com', port: '465', secure: true, requireTLS: undefined, user: 'resend' },
+  ]
+  for (const provider of providers) {
+    await withEnvironment({
+      NODE_ENV: 'production',
+      EMAIL_MODE: 'smtp',
+      SMTP_HOST: provider.host,
+      SMTP_PORT: provider.port,
+      SMTP_USER: provider.user,
+      SMTP_PASS: 'synthetic-app-password',
+      EMAIL_FROM: 'UVS Prime <no-reply@example.test>',
+      PASSWORD_RESET_URL: 'https://uvs-frontend-preview.vercel.app/reset-password',
+    }, () => withTransport((options) => {
+      assert.equal(options.host, provider.host)
+      assert.equal(options.port, Number(provider.port))
+      assert.equal(options.secure, provider.secure)
+      assert.equal(options.requireTLS, provider.requireTLS)
+      assert.equal(options.auth.user, provider.user)
+      return { sendMail: async (mail) => ({ accepted: [mail.to], rejected: [] }) }
+    }, async () => {
+      assert.equal(passwordResetEmailConfigured(), true)
+      const result = await sendEmail({ to: 'buyer@example.test', subject: 'SMTP test', html: '<p>OK</p>', text: 'OK' })
+      assert.equal(result.delivered, true)
+    }))
+  }
+
+  for (const badHost of ['https://smtp.gmail.com', 'smtp.gmail.com:465', 'smtp gmail.com', 'smtp.gmail.com\r\n']) {
+    await withEnvironment({
+      NODE_ENV: 'production',
+      EMAIL_MODE: 'smtp',
+      SMTP_HOST: badHost,
+      SMTP_PORT: '465',
+      SMTP_USER: 'owner@gmail.com',
+      SMTP_PASS: 'synthetic-app-password',
+      EMAIL_FROM: 'UVS Prime <no-reply@example.test>',
+      PASSWORD_RESET_URL: 'https://uvs-frontend-preview.vercel.app/reset-password',
+    }, async () => {
+      assert.equal(passwordResetEmailConfigured(), false)
+    })
+  }
 })
 
 const sampleOrder = {
