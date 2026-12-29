@@ -19,13 +19,13 @@ async function startServer(t, app) {
   return `http://127.0.0.1:${server.address().port}`
 }
 
-test('product image uploader always targets the product-photos bucket', async () => {
+test('product image uploader targets the configured SUPABASE_MEDIA_BUCKET', async () => {
   let uploadedRequest
   const storage = createProductImageStorage({
     env: {
       SUPABASE_URL: 'https://project.supabase.co',
       SUPABASE_SERVICE_ROLE_KEY: 'test-only-storage-key',
-      SUPABASE_MEDIA_BUCKET: 'a-different-bucket',
+      SUPABASE_MEDIA_BUCKET: 'uvsprime-product-media',
     },
     createId: () => 'product-image',
     fetchImpl: async (url, options) => {
@@ -36,9 +36,9 @@ test('product image uploader always targets the product-photos bucket', async ()
 
   const publicUrl = await uploadProductImage(png, storage)
 
-  assert.equal(uploadedRequest.url, 'https://project.supabase.co/storage/v1/object/product-photos/image/product-image.png')
+  assert.equal(uploadedRequest.url, 'https://project.supabase.co/storage/v1/object/uvsprime-product-media/image/product-image.png')
   assert.equal(uploadedRequest.options.body, png)
-  assert.equal(publicUrl, 'https://project.supabase.co/storage/v1/object/public/product-photos/image/product-image.png')
+  assert.equal(publicUrl, 'https://project.supabase.co/storage/v1/object/public/uvsprime-product-media/image/product-image.png')
 })
 
 test('multipart middleware attaches the uploaded URL and leaves JSON PATCH bodies unchanged', async (t) => {

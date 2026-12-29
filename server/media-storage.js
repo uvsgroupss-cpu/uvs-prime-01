@@ -148,6 +148,68 @@ export function createSupabaseMediaStorage({
         size: buffer.length,
       }
     },
+    async createSignedUpload({ kind, mimeType, size }) {
+      const limits = getMediaUploadLimits(env)
+      if (kind !== 'image' && kind !== 'video') {
+        throw Object.assign(new Error('Media kind must be image or video.'), { status: 400 })
+      }
+      const types = kind === 'image' ? IMAGE_TYPES : VIDEO_TYPES
+      const normalizedMime = typeof mimeType === 'string' ? mimeType.trim().toLowerCase() : ''
+      const type = types.find((entry) => entry.mimeType === normalizedMime)
+      if (!type) {
+        throw Object.assign(new Error(`Unsupported ${kind} file format.`), { status: 415 })
+      }
+      const byteSize = Number(size)
+      if (!Number.isSafeInteger(byteSize) || byteSize <= 0) {
+        throw Object.assign(new Error('File size must be a positive integer.'), { status: 400 })
+      }
+      if (byteSize > limits[kind]) {
+        throw Object.assign(new Error(`File exceeds the configured ${kind} upload size limit.`), { status: 413 })
+      }
+      const { supabaseUrl, serviceRoleKey, bucket } = safeStorageConfig(env)
+      const objectPath = `${kind}/${createId()}.${type.extension}`
+      const encodedPath = objectPath.split('/').map(encodeURIComponent).join('/')
+      let response
+      try {
+        response = await fetchImpl(`${supabaseUrl}/storage/v1/object/upload/sign/${encodeURIComponent(bucket)}/${encodedPath}`, {
+          method: 'POST',
+          headers: {
+            apikey: serviceRoleKey,
+            Authorization: `Bearer ${serviceRoleKey}`,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({}),
+          signal: AbortSignal.timeout(timeoutMs),
+        })
+      } catch (error) {
+        const timedOut = error?.name === 'TimeoutError' || error?.name === 'AbortError'
+        throw Object.assign(
+          new Error(timedOut
+            ? 'Supabase Storage signed upload request timed out.'
+            : 'Supabase Storage is unavailable. Could not prepare upload.'),
+          { status: timedOut ? 504 : 502 },
+        )
+      }
+      if (!response.ok) {
+        throw Object.assign(new Error('Supabase Storage is unavailable. Could not prepare upload.'), { status: 502 })
+      }
+      const payload = await response.json()
+      const rawUrl = typeof payload?.url === 'string' ? payload.url.trim() : ''
+      if (!rawUrl || !rawUrl.startsWith('/')) {
+        throw Object.assign(new Error('Supabase Storage returned an invalid signed upload URL.'), { status: 502 })
+      }
+      const uploadUrl = rawUrl.startsWith('/storage/v1/')
+        ? `${supabaseUrl}${rawUrl}`
+        : `${supabaseUrl}/storage/v1${rawUrl}`
+      return {
+        uploadUrl,
+        token: typeof payload?.token === 'string' ? payload.token : null,
+        url: `${supabaseUrl}/storage/v1/object/public/${encodeURIComponent(bucket)}/${encodedPath}`,
+        path: objectPath,
+        mimeType: type.mimeType,
+        size: byteSize,
+      }
+    },
   }
 }
 

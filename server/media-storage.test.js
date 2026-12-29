@@ -70,6 +70,57 @@ test('Supabase media adapter supports MP4 and reports unconfigured storage witho
   })
 })
 
+test('Supabase media adapter creates signed direct upload URLs and validates inputs', async () => {
+  let seenUrl
+  let seenOptions
+  const storage = createSupabaseMediaStorage({
+    env: { ...config, MEDIA_MAX_IMAGE_BYTES: '10485760' },
+    createId: () => 'signed-asset',
+    fetchImpl: async (url, options) => {
+      seenUrl = url
+      seenOptions = options
+      return {
+        ok: true,
+        async json() {
+          return { url: '/object/upload/sign/store-media/image/signed-asset.png?token=abc123', token: 'abc123' }
+        },
+      }
+    },
+  })
+
+  const signed = await storage.createSignedUpload({ kind: 'image', mimeType: 'image/png', size: 6 * 1024 * 1024 })
+  assert.equal(seenUrl, 'https://project.supabase.co/storage/v1/object/upload/sign/store-media/image/signed-asset.png')
+  assert.equal(seenOptions.method, 'POST')
+  assert.equal(seenOptions.headers.apikey, config.SUPABASE_SERVICE_ROLE_KEY)
+  assert.deepEqual(signed, {
+    uploadUrl: 'https://project.supabase.co/storage/v1/object/upload/sign/store-media/image/signed-asset.png?token=abc123',
+    token: 'abc123',
+    url: 'https://project.supabase.co/storage/v1/object/public/store-media/image/signed-asset.png',
+    path: 'image/signed-asset.png',
+    mimeType: 'image/png',
+    size: 6 * 1024 * 1024,
+  })
+
+  await assert.rejects(storage.createSignedUpload({ kind: 'image', mimeType: 'image/svg+xml', size: 100 }), { status: 415 })
+  await assert.rejects(storage.createSignedUpload({ kind: 'image', mimeType: 'image/png', size: 11 * 1024 * 1024 }), { status: 413 })
+  await assert.rejects(storage.createSignedUpload({ kind: 'audio', mimeType: 'image/png', size: 100 }), { status: 400 })
+  await assert.rejects(storage.createSignedUpload({ kind: 'image', mimeType: 'image/png', size: 0 }), { status: 400 })
+})
+
+test('Supabase media adapter handles signed upload provider errors cleanly', async () => {
+  const failing = createSupabaseMediaStorage({
+    env: config,
+    fetchImpl: async () => ({ ok: false }),
+  })
+  await assert.rejects(failing.createSignedUpload({ kind: 'video', mimeType: 'video/mp4', size: 8 * 1024 * 1024 }), { status: 502 })
+
+  const invalid = createSupabaseMediaStorage({
+    env: config,
+    fetchImpl: async () => ({ ok: true, async json() { return { url: 'https://evil.example/upload' } } }),
+  })
+  await assert.rejects(invalid.createSignedUpload({ kind: 'image', mimeType: 'image/webp', size: 1024 }), { status: 502 })
+})
+
 test('Supabase media adapter rejects spoofed types, invalid kinds, oversized files and unsafe storage URLs', async () => {
   let requestCount = 0
   const storage = createSupabaseMediaStorage({

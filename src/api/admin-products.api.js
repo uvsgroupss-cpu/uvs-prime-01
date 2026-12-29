@@ -146,7 +146,46 @@ export function updateAdminMedia(productId, body) {
   return apiRequest(`/admin/media/${encodeURIComponent(productId)}`, { method: 'PATCH', body })
 }
 
-export function uploadAdminMedia(file, kind, onProgress) {
+const DIRECT_UPLOAD_THRESHOLD_BYTES = 4 * 1024 * 1024
+
+function putFileToSignedUrl(uploadUrl, file, mimeType, onProgress = () => {}) {
+  return new Promise((resolve, reject) => {
+    const request = new XMLHttpRequest()
+    request.open('PUT', uploadUrl)
+    request.setRequestHeader('Content-Type', mimeType)
+    request.upload.addEventListener('progress', (event) => {
+      if (event.lengthComputable) onProgress(Math.round((event.loaded / event.total) * 100))
+    })
+    request.addEventListener('load', () => {
+      if (request.status >= 200 && request.status < 300) resolve()
+      else reject(new Error('Direct upload to storage failed. Please try again.'))
+    })
+    request.addEventListener('error', () => reject(new Error('Could not reach storage to upload this file.')))
+    request.addEventListener('abort', () => reject(new Error('The upload was cancelled.')))
+    request.send(file)
+  })
+}
+
+export async function uploadAdminMedia(file, kind, onProgress) {
+  if (file?.size > DIRECT_UPLOAD_THRESHOLD_BYTES) {
+    let signed
+    try {
+      signed = await apiRequest('/admin/media/signed-upload', {
+        method: 'POST',
+        body: { kind, mimeType: file.type, size: file.size },
+      })
+    } catch (error) {
+      if (error?.status === 501) return apiUploadFile('/admin/media/upload', file, kind, onProgress)
+      throw error
+    }
+    await putFileToSignedUrl(signed.uploadUrl, file, signed.mimeType, onProgress)
+    return {
+      url: signed.url,
+      path: signed.path,
+      mimeType: signed.mimeType,
+      size: file.size,
+    }
+  }
   return apiUploadFile('/admin/media/upload', file, kind, onProgress)
 }
 

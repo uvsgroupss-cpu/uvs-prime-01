@@ -5,9 +5,10 @@ const PRODUCT_PHOTOS_BUCKET = 'product-photos'
 
 export function createProductImageStorage(options = {}) {
   const env = options.env || process.env
+  const bucket = env.SUPABASE_MEDIA_BUCKET?.trim()
   return createSupabaseMediaStorage({
     ...options,
-    env: { ...env, SUPABASE_MEDIA_BUCKET: PRODUCT_PHOTOS_BUCKET },
+    env: bucket ? { ...env, SUPABASE_MEDIA_BUCKET: bucket } : env,
   })
 }
 

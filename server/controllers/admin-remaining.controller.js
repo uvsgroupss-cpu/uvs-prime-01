@@ -1631,6 +1631,24 @@ const requireMediaUploadAvailability = () => {
     })
   }
 
+  handlers['POST /media/signed-upload'] = async (request, response, next) => {
+    try {
+      requireMediaUploadAvailability()
+      if (typeof mediaStorage.createSignedUpload !== 'function') {
+        throw Object.assign(new Error('Direct signed uploads are not supported by this storage provider.'), { status: 501 })
+      }
+      const input = z.object({
+        kind: z.enum(['image', 'video']),
+        mimeType: z.string().trim().min(1).max(100),
+        size: z.number().int().positive(),
+      }).strict().parse(request.body)
+      const signed = await mediaStorage.createSignedUpload(input)
+      response.status(201).json({ data: signed })
+    } catch (error) {
+      next(error)
+    }
+  }
+
   handlers['POST /media/upload'] = async (request, response, next) => {
     try {
       requireMediaUploadAvailability()
