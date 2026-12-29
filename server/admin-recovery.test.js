@@ -10,7 +10,7 @@ import {
 } from './admin-recovery.js'
 
 const PRODUCTION_PROJECT_REFERENCE = 'awsmydslvxuujzetlptc'
-const STAGING_PROJECT_REFERENCE = 'pivuggvhevmyyutifagx'
+const STAGING_PROJECT_REFERENCE = 'oyxcobiuevowdxjlqjsn'
 const makeUrl = (host = '127.0.0.1', port = '5432', database = 'uvs_dev') =>
   `postgresql://developer:not-a-real-secret@${host}:${port}/${database}`
 const validTarget = {

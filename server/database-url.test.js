@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { normalizeDatabaseUrl, resolveSupabaseProjectReference } from './database-url.js'
 
-const STAGING_REFERENCE = 'pivuggvhevmyyutifagx'
+const STAGING_REFERENCE = 'oyxcobiuevowdxjlqjsn'
 const OTHER_REFERENCE = 'awsmydslvxuujzetlptc'
 
 test('transaction pooler URLs encode reserved password characters and cap connections', () => {

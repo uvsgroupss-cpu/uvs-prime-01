@@ -81,63 +81,11 @@ const CUSTOMER_DATA_OWNER_KEY = 'uvsprime_customer_data_owner'
 const CHECKOUT_RETURN_KEY = 'uvsprime_checkout_return'
 const ADMIN_RETURN_KEY = 'uvsprime_admin_return'
 const VENDOR_APPLICATION_RETURN_KEY = 'uvsprime_vendor_application_return'
-const DEFAULT_HERO_SLIDES = [
-  {
-    id: 'hero-everyday',
-    image: 'https://images.unsplash.com/photo-1498049794561-7780e7231661?auto=format&fit=crop&w=1200&q=85',
-    alt: 'A curated collection of modern technology and lifestyle essentials',
-    eyebrow: 'THE EVERYDAY, ELEVATED',
-    title: 'Good things.\nBetter living.',
-    description: 'Thoughtful finds for every corner of your life. Discover the pieces you’ll love, at prices that feel just right.',
-    note: 'Find your new favourite',
-    subnote: 'A little something for every day',
-    ctaLabel: 'Discover the collection',
-    ctaHref: '#products',
-  },
-  {
-    id: 'hero-good-stuff',
-    image: 'https://images.unsplash.com/photo-1494438639946-1ebd1d20bf85?auto=format&fit=crop&w=1200&q=85',
-    alt: 'Warm, considered details for a more comfortable home',
-    eyebrow: 'A LITTLE MORE LOVELY',
-    title: 'Make room for\nthe good stuff.',
-    description: 'Well-chosen details make everyday routines feel special. Find something lovely for the spaces you call home.',
-    note: 'Thoughtful by design',
-    subnote: 'Made for your everyday',
-    ctaLabel: 'Discover the collection',
-    ctaHref: '#products',
-  },
-  {
-    id: 'hero-favourite',
-    image: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=1200&q=85',
-    alt: 'A timeless watch selected for everyday wear',
-    eyebrow: 'GOOD THINGS, CHOSEN WELL',
-    title: 'Find your next\neveryday favourite.',
-    description: 'Explore dependable essentials, distinctive details and small upgrades that make every day feel a little better.',
-    note: 'A good find, every time',
-    subnote: 'Curated with a little care',
-    ctaLabel: 'Discover the collection',
-    ctaHref: '#products',
-  },
-]
-const CATEGORY_IMAGE_FALLBACKS = {
-  fashion: 'https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=720&q=85',
-  electronics: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=720&q=85',
-  accessories: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=720&q=85',
-  home: 'https://images.unsplash.com/photo-1586023492125-27b2c045efd7?auto=format&fit=crop&w=720&q=85',
-}
-
-function getCategoryImageFallback(categoryName) {
-  const category = categoryName.toLowerCase()
-  if (/fashion|clothing|apparel/.test(category)) return CATEGORY_IMAGE_FALLBACKS.fashion
-  if (/electronic|tech/.test(category)) return CATEGORY_IMAGE_FALLBACKS.electronics
-  if (/accessor|jewel|watch/.test(category)) return CATEGORY_IMAGE_FALLBACKS.accessories
-  if (/home|lifestyle|kitchen|decor/.test(category)) return CATEGORY_IMAGE_FALLBACKS.home
-  return CATEGORY_IMAGE_FALLBACKS.home
-}
+const LAST_ORDER_ID_KEY = 'uvsprime_last_order_id'
 
 function safeHeroSlides(rows) {
-  if (!Array.isArray(rows)) return DEFAULT_HERO_SLIDES
-  const slides = rows.filter((slide) => {
+  if (!Array.isArray(rows)) return []
+  return rows.filter((slide) => {
     if (!slide || typeof slide.id !== 'string' || typeof slide.title !== 'string') return false
     if (!['#products', '#offers', '/products'].includes(slide.ctaHref)) return false
     if (typeof slide.image !== 'string') return false
@@ -157,7 +105,6 @@ function safeHeroSlides(rows) {
     }
     return true
   })
-  return slides.length ? slides : DEFAULT_HERO_SLIDES
 }
 
 function readStoredList(key) {
@@ -277,7 +224,7 @@ function App() {
   const [searchFocused, setSearchFocused] = useState(false)
   const [activeSearchSuggestion, setActiveSearchSuggestion] = useState(-1)
   const [activeHeroSlide, setActiveHeroSlide] = useState(0)
-  const [heroSlides, setHeroSlides] = useState(DEFAULT_HERO_SLIDES)
+  const [heroSlides, setHeroSlides] = useState([])
   const heroSwipeStart = useRef(null)
   const [headerScrolled, setHeaderScrolled] = useState(false)
   const [showScrollToTop, setShowScrollToTop] = useState(false)
@@ -541,6 +488,12 @@ function App() {
     if (demoCatalogActiveRef.current) return
     localStorage.setItem(CUSTOMER_DATA_OWNER_KEY, userId)
     if (mergeGuestData) clearPendingGuestCart()
+    try {
+      localStorage.removeItem(CART_STORAGE_KEY)
+      localStorage.removeItem(WISHLIST_STORAGE_KEY)
+    } catch (error) {
+      console.error('Unable to clear guest cart or wishlist cache after sign-in.', error)
+    }
     applyServerCart(updatedCart)
     applyWishlist(updatedWishlist.map((item) => item.id))
     if (remoteProductsResult || wishlistToAdd.length > 0) {
@@ -556,24 +509,26 @@ function App() {
       writeDemoCart(cart)
       return
     }
+    if (apiConfigured && currentUser) return
     if (apiConfigured) {
       localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart))
       return
     }
     writeOfflineCart(cart)
-  }, [cart, demoCatalogActive])
+  }, [cart, demoCatalogActive, currentUser])
 
   useEffect(() => {
     if (demoCatalogActive) {
       writeDemoWishlist(wishlist)
       return
     }
+    if (apiConfigured && currentUser) return
     if (apiConfigured) {
       localStorage.setItem(WISHLIST_STORAGE_KEY, JSON.stringify(wishlist))
       return
     }
     writeOfflineWishlist(wishlist)
-  }, [wishlist, demoCatalogActive])
+  }, [wishlist, demoCatalogActive, currentUser])
 
   const visibleProducts = useMemo(() => {
     const normalizedQuery = query.trim().toLowerCase()
@@ -1613,6 +1568,7 @@ function App() {
       ) && <VendorNavigation route={route} navigate={navigate} />}
 
       {route === '/' ? <main className="storefront-home">
+        {heroSlides.length > 0 ? (
         <section className="hero" aria-roledescription="carousel" aria-label="Featured collections">
           <div className="hero-copy" key={activeHeroSlide}>
             <span className="eyebrow"><span /> {heroSlides[activeHeroSlide].eyebrow}</span>
@@ -1653,10 +1609,21 @@ function App() {
             <span className="hero-index">0{activeHeroSlide + 1} <i /> 0{heroSlides.length}</span>
           </div>
         </section>
+        ) : (
+        <section className="hero hero--empty" aria-label="Storefront welcome">
+          <div className="hero-copy">
+            <span className="eyebrow"><span /> {brand.storeName || 'UVS Prime'}</span>
+            <h1>Thoughtful finds for everyday living.</h1>
+            <a href="/products" className="button button-primary hero-cta" onClick={(event) => {
+              event.preventDefault()
+              navigate('/products')
+            }}>Explore the collection <span aria-hidden="true">→</span></a>
+          </div>
+        </section>
+        )}
 
         {categoryItems.length > 0 && <ShopByCategory
           categories={showcaseCategories}
-          getImageFallback={getCategoryImageFallback}
           onSelectCategory={selectHeaderCategory}
           onViewAll={() => navigate('/products')}
         />}
@@ -1742,8 +1709,8 @@ function App() {
                 : (['/vendor/dashboard', '/vendor/products', '/vendor/inventory', '/vendor/profile', '/vendor/reports', '/vendor/orders', '/vendor/shipping'].includes(route) || /^\/vendor\/orders\/[^/]+$/.test(route)) ? authLoading ? <main className="page-shell"><p role="status">Restoring your account…</p></main> : currentUser ? route === '/vendor/dashboard' ? <Suspense fallback={<main className="page-shell"><StorefrontLoadingState>Loading vendor portal…</StorefrontLoadingState></main>}><VendorDashboard currentUser={currentUser} navigate={navigate} /></Suspense> : route === '/vendor/products' ? <Suspense fallback={<main className="page-shell"><StorefrontLoadingState>Loading vendor products…</StorefrontLoadingState></main>}><VendorProductList navigate={navigate} /></Suspense> : route === '/vendor/inventory' ? <Suspense fallback={<main className="page-shell"><StorefrontLoadingState>Loading vendor inventory…</StorefrontLoadingState></main>}><VendorInventory locationSearch={locationSearch} /></Suspense> : route === '/vendor/profile' ? <Suspense fallback={<main className="page-shell"><StorefrontLoadingState>Loading store profile…</StorefrontLoadingState></main>}><VendorProfile /></Suspense> : route === '/vendor/reports' ? <Suspense fallback={<main className="page-shell"><StorefrontLoadingState>Loading vendor reports…</StorefrontLoadingState></main>}><VendorReports /></Suspense> : route === '/vendor/orders' ? <Suspense fallback={<main className="page-shell"><StorefrontLoadingState>Loading vendor orders…</StorefrontLoadingState></main>}><VendorOrderList navigate={navigate} locationSearch={locationSearch} /></Suspense> : route === '/vendor/shipping' ? <Suspense fallback={<main className="page-shell"><StorefrontLoadingState>Loading vendor shipping…</StorefrontLoadingState></main>}><VendorShipping /></Suspense> : <Suspense fallback={<main className="page-shell"><StorefrontLoadingState>Loading vendor order…</StorefrontLoadingState></main>}><VendorOrderDetail orderId={route.slice('/vendor/orders/'.length)} navigate={navigate} /></Suspense> : <main className="page-shell"><h1>Sign in to access the vendor portal.</h1><p>Vendor tools are available after you sign in and have an active vendor membership.</p><button className="button button-primary" type="button" onClick={() => navigate('/login')}>Sign in</button></main>
                   : route === '/account' ? authLoading ? <main className="page-shell"><p role="status">Restoring your account…</p></main> : currentUser ? <AccountPage locationSearch={locationSearch} wishlist={wishlist} products={catalogue} currentUser={currentUser} apiConfigured={apiConfigured} onLogout={handleLogout} onPasswordChanged={handlePasswordChanged} onProfileUpdated={setCurrentUser} navigate={navigate} /> : <main className="page-shell"><h1>Sign in to view your account.</h1><p>Your account details and orders are available after you sign in.</p><button className="button button-primary" type="button" onClick={() => navigate('/login')}>Sign in</button></main>
                     : /^\/account\/orders\/[^/]+$/.test(route) ? <OrderDetailsPage key={route} orderKey={route.slice('/account/orders/'.length)} currentUser={currentUser} authLoading={authLoading} apiConfigured={apiConfigured} navigate={navigate} />
-                  : route === '/checkout' ? <CheckoutPage cart={cart} currentUser={currentUser} apiConfigured={apiConfigured} demoMode={demoCatalogActive} onUpdateQuantity={updateQuantity} onRemove={removeFromCart} onClearCart={() => setCart([])} onOrderCreated={(order) => { if (demoCatalogActive || cart.some(isDemoProduct) || (Array.isArray(order.items) && order.items.some(isDemoProduct))) { showNotice('Demo products cannot create or confirm real orders.'); return } sessionStorage.removeItem('uvsprime_checkout_request_id'); localStorage.setItem('uvsprime_order', JSON.stringify({ id: order.id, userId: currentUser?.id, number: order.orderNumber, subtotal: Number(order.subtotal ?? order.total), discount: Number(order.discount || 0), shipping: Number(order.shipping || 0), total: Number(order.total), paymentMethod: order.paymentMethod, paymentStatus: order.paymentStatus, status: order.status, shipmentStatus: order.shipmentStatus, courierName: order.courierName, awbCode: order.awbCode, trackingUrl: order.trackingUrl, address: [order.shippingAddress?.fullName, order.shippingAddress?.line1, order.shippingAddress?.locality, order.shippingAddress?.city, order.shippingAddress?.state, order.shippingAddress?.pincode].filter(Boolean).join(', '), items: order.items.map((item) => ({ id: item.productId, name: item.productName, price: Number(item.unitPrice), quantity: item.quantity, image: item.image, freeDelivery: item.freeDelivery })) })); setCart([]); navigate('/order-success') }} navigate={navigate} />
-                    : route === '/order-success' ? demoCatalogActive || cart.some(isDemoProduct) ? <main className="page-shell order-success-page"><span className="eyebrow">DEMO CATALOGUE</span><h1>No real order was placed.</h1><p className="success-intro">Demo products cannot enter order confirmation or payment flows.</p><button className="button button-primary" type="button" onClick={() => navigate('/cart')}>Return to demo bag</button></main> : <OrderSuccessPage apiConfigured={apiConfigured} authLoading={authLoading} currentUser={currentUser} navigate={navigate} />
+                  : route === '/checkout' ? <CheckoutPage cart={cart} currentUser={currentUser} apiConfigured={apiConfigured} demoMode={demoCatalogActive} onUpdateQuantity={updateQuantity} onRemove={removeFromCart} onClearCart={() => setCart([])} onOrderCreated={(order) => { if (demoCatalogActive || cart.some(isDemoProduct) || (Array.isArray(order.items) && order.items.some(isDemoProduct))) { showNotice('Demo products cannot create or confirm real orders.'); return } sessionStorage.removeItem('uvsprime_checkout_request_id'); sessionStorage.setItem(LAST_ORDER_ID_KEY, String(order.id)); setCart([]); navigate(`/order-success?orderId=${encodeURIComponent(order.id)}`) }} navigate={navigate} />
+                    : route === '/order-success' ? demoCatalogActive || cart.some(isDemoProduct) ? <main className="page-shell order-success-page"><span className="eyebrow">DEMO CATALOGUE</span><h1>No real order was placed.</h1><p className="success-intro">Demo products cannot enter order confirmation or payment flows.</p><button className="button button-primary" type="button" onClick={() => navigate('/cart')}>Return to demo bag</button></main> : <OrderSuccessPage apiConfigured={apiConfigured} authLoading={authLoading} currentUser={currentUser} locationSearch={locationSearch} navigate={navigate} />
                       : ['/about', '/contact', '/shipping', '/returns', '/privacy', '/terms', '/faqs', '/info/shipping', '/info/returns', '/info/privacy', '/info/terms', '/info/faq'].includes(route) ? <InfoPage route={route} navigate={navigate} siteContent={siteContent} brand={brand} />
                         : <NotFoundPage navigate={navigate} />}
 

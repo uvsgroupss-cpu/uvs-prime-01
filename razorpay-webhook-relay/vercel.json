@@ -1,6 +1,6 @@
 {
   "regions": [
-    "dub1"
+    "sin1"
   ],
   "functions": {
     "api/razorpay-webhook.js": {

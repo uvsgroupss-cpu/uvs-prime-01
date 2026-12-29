@@ -5,7 +5,7 @@ import {
 } from './admin-provisioning.js'
 
 const PRODUCTION_PROJECT_REFERENCE = 'awsmydslvxuujzetlptc'
-const STAGING_PROJECT_REFERENCE = 'pivuggvhevmyyutifagx'
+const STAGING_PROJECT_REFERENCE = 'oyxcobiuevowdxjlqjsn'
 const poolerUrl = (projectReference) =>
   `postgresql://postgres.${projectReference}:test-password@aws-0-region.pooler.supabase.com:6543/postgres`
 const localConfig = {

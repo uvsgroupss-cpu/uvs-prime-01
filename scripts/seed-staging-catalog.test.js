@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
-import { products } from '../src/data/products.js'
+import { products } from '../prisma/seed-data/products.js'
 import { STAGING_PROJECT_REFERENCE } from '../server/database-target.js'
 import {
   seedStagingCatalog,

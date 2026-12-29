@@ -8,7 +8,7 @@ import StorefrontLoadingState from '../StorefrontLoadingState'
 import { PageLink, PageHeading } from './PageLayout'
 import { triggerDownload, getPaymentStatusLabel } from './orderUtils'
 
-const SHIPPING_NOTICE_KEY = 'uvsprime_order'
+const LAST_ORDER_ID_KEY = 'uvsprime_last_order_id'
 
 function trackingStage(value) {
   const normalized = String(value || '').toLowerCase().replace(/[_-]+/g, ' ')
@@ -94,25 +94,26 @@ function hasDemoOrderItems(order) {
   return Array.isArray(order?.items) && order.items.some(isDemoProduct)
 }
 
-export function OrderSuccessPage({ navigate, apiConfigured = configuredApi, authLoading = false, currentUser }) {
-  const [orderSnapshot] = useState(() => {
-    try { return JSON.parse(localStorage.getItem(SHIPPING_NOTICE_KEY) || 'null') } catch { return null }
+export function OrderSuccessPage({ navigate, apiConfigured = configuredApi, authLoading = false, currentUser, locationSearch = '' }) {
+  const [orderId] = useState(() => {
+    const fromQuery = new URLSearchParams(locationSearch || window.location.search).get('orderId')?.trim()
+    if (fromQuery) return fromQuery
+    try { return sessionStorage.getItem(LAST_ORDER_ID_KEY)?.trim() || '' } catch { return '' }
   })
-  const snapshotHasDemoItems = hasDemoOrderItems(orderSnapshot)
-  const [order, setOrder] = useState(orderSnapshot)
-  const [orderStatus, setOrderStatus] = useState(apiConfigured && orderSnapshot?.id && !snapshotHasDemoItems ? 'loading' : 'ready')
+  const [order, setOrder] = useState(null)
+  const [orderStatus, setOrderStatus] = useState(apiConfigured && orderId ? 'loading' : 'ready')
   const [orderRetry, setOrderRetry] = useState(0)
   const [orderError, setOrderError] = useState('')
   const [tracking, setTracking] = useState(null)
-  const [trackingStatus, setTrackingStatus] = useState(apiConfigured && orderSnapshot?.id && !snapshotHasDemoItems ? 'loading' : 'idle')
+  const [trackingStatus, setTrackingStatus] = useState(apiConfigured && orderId ? 'loading' : 'idle')
   const [trackingError, setTrackingError] = useState('')
   const [invoiceLoading, setInvoiceLoading] = useState(false)
   const [invoiceError, setInvoiceError] = useState('')
   const currentUserId = currentUser?.id
   useEffect(() => {
-    if (!apiConfigured || snapshotHasDemoItems || authLoading || !currentUserId || !orderSnapshot?.id) return undefined
+    if (!apiConfigured || authLoading || !currentUserId || !orderId) return undefined
     let active = true
-    getOrderDetails(orderSnapshot.id)
+    getOrderDetails(orderId)
       .then((result) => {
         if (!active) return
         if (hasDemoOrderItems(result)) {
@@ -120,7 +121,7 @@ export function OrderSuccessPage({ navigate, apiConfigured = configuredApi, auth
           setOrderStatus('not-found')
           return
         }
-        setOrder({ ...result, number: result.orderNumber, userId: orderSnapshot.userId })
+        setOrder({ ...result, number: result.orderNumber })
         setOrderStatus('ready')
       })
       .catch((error) => {
@@ -129,10 +130,10 @@ export function OrderSuccessPage({ navigate, apiConfigured = configuredApi, auth
         setOrderStatus(error.status === 404 ? 'not-found' : 'error')
       })
     return () => { active = false }
-  }, [apiConfigured, snapshotHasDemoItems, authLoading, currentUserId, orderSnapshot?.id, orderSnapshot?.userId, orderRetry])
+  }, [apiConfigured, authLoading, currentUserId, orderId, orderRetry])
   const [trackingRetry, setTrackingRetry] = useState(0)
   useEffect(() => {
-    if (!apiConfigured || snapshotHasDemoItems || hasDemoOrderItems(order) || orderStatus !== 'ready' || !order?.id || !currentUserId) return undefined
+    if (!apiConfigured || hasDemoOrderItems(order) || orderStatus !== 'ready' || !order?.id || !currentUserId) return undefined
     let active = true
     getOrderTracking(order.id)
       .then((result) => {
@@ -146,14 +147,14 @@ export function OrderSuccessPage({ navigate, apiConfigured = configuredApi, auth
         setTrackingStatus('error')
       })
     return () => { active = false }
-  }, [apiConfigured, snapshotHasDemoItems, order, orderStatus, currentUserId, trackingRetry])
+  }, [apiConfigured, order, orderStatus, currentUserId, trackingRetry])
   function retryTracking() {
     setTrackingError('')
     setTrackingStatus('loading')
     setTrackingRetry((retry) => retry + 1)
   }
   async function downloadInvoice() {
-    if (snapshotHasDemoItems || hasDemoOrderItems(order)) {
+    if (hasDemoOrderItems(order)) {
       setInvoiceError('Demo products do not have a real order invoice.')
       return
     }
@@ -166,14 +167,14 @@ export function OrderSuccessPage({ navigate, apiConfigured = configuredApi, auth
     } finally {
       setInvoiceLoading(false)
     }
-    if (snapshotHasDemoItems || hasDemoOrderItems(order)) return <main className="page-shell order-success-page"><span className="eyebrow">DEMO CATALOGUE</span><h1>No real order was placed.</h1><p className="success-intro">Demo products cannot enter order confirmation or payment flows.</p><button className="button button-primary" type="button" onClick={() => navigate('/cart')}>Return to demo bag</button></main>
   }
-  if (apiConfigured && (authLoading || (!currentUser && orderSnapshot?.id))) return <main className="page-shell order-success-page"><p role="status">{authLoading ? 'Restoring your account…' : 'Sign in to view this order confirmation.'}</p>{!authLoading && <button className="button button-primary" type="button" onClick={() => navigate('/login')}>Sign in</button>}</main>
-  if (!apiConfigured || !orderSnapshot?.id) return <main className="page-shell order-success-page"><span className="eyebrow">ORDER CONFIRMATION</span><h1>No confirmed order to show.</h1><p className="success-intro">{apiConfigured ? 'Your orders are available from your account.' : 'The store service is not connected, so no order can be confirmed in this preview.'}</p><button className="button button-primary" type="button" onClick={() => navigate(apiConfigured ? '/account?section=Orders' : '/cart')}>{apiConfigured ? 'View orders' : 'Return to your bag'}</button></main>
+  if (hasDemoOrderItems(order)) return <main className="page-shell order-success-page"><span className="eyebrow">DEMO CATALOGUE</span><h1>No real order was placed.</h1><p className="success-intro">Demo products cannot enter order confirmation or payment flows.</p><button className="button button-primary" type="button" onClick={() => navigate('/cart')}>Return to demo bag</button></main>
+  if (apiConfigured && (authLoading || (!currentUser && orderId))) return <main className="page-shell order-success-page"><p role="status">{authLoading ? 'Restoring your account…' : 'Sign in to view this order confirmation.'}</p>{!authLoading && <button className="button button-primary" type="button" onClick={() => navigate('/login')}>Sign in</button>}</main>
+  if (!apiConfigured || !orderId) return <main className="page-shell order-success-page"><span className="eyebrow">ORDER CONFIRMATION</span><h1>No confirmed order to show.</h1><p className="success-intro">{apiConfigured ? 'Your orders are available from your account.' : 'The store service is not connected, so no order can be confirmed in this preview.'}</p><button className="button button-primary" type="button" onClick={() => navigate(apiConfigured ? '/account?section=Orders' : '/cart')}>{apiConfigured ? 'View orders' : 'Return to your bag'}</button></main>
   if (orderStatus === 'loading') return <main className="page-shell order-success-page"><StorefrontLoadingState compact>Loading your order confirmation…</StorefrontLoadingState></main>
-  if (!orderSnapshot) return <main className="page-shell order-success-page"><span className="eyebrow">ORDER CONFIRMATION</span><h1>No recent order to show.</h1><p className="success-intro">Your orders are available from your account.</p><button className="button button-primary" type="button" onClick={() => navigate('/account?section=Orders')}>View orders</button></main>
   if (orderStatus === 'not-found') return <main className="page-shell order-success-page"><span className="eyebrow">ORDER CONFIRMATION</span><h1>We couldn’t load this order.</h1><p className="form-feedback error" role="alert">{orderError}</p><button className="button button-primary" type="button" onClick={() => navigate('/account?section=Orders')}>View orders</button></main>
   if (orderStatus === 'error') return <main className="page-shell order-success-page"><span className="eyebrow">ORDER CONFIRMATION</span><h1>Your order is saved.</h1><p className="form-feedback error" role="alert">{orderError}</p><button className="button button-outline" type="button" onClick={() => { setOrderError(''); setOrderStatus('loading'); setOrderRetry((retry) => retry + 1) }}>Retry</button></main>
+  if (!order) return <main className="page-shell order-success-page"><span className="eyebrow">ORDER CONFIRMATION</span><h1>No recent order to show.</h1><p className="success-intro">Your orders are available from your account.</p><button className="button button-primary" type="button" onClick={() => navigate('/account?section=Orders')}>View orders</button></main>
   const items = (order?.items || []).map(customerOrderItem)
   const displayNumber = order?.orderNumber || order?.number
   const normalizedOrderStatus = String(order.status || '').toLowerCase()

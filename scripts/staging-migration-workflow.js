@@ -9,6 +9,7 @@ export const PHASE_THREE_MIGRATION = '20261201160000_vendor_shipments_and_provid
 export const PHASE_FOUR_MIGRATION = '20261201180000_order_item_free_delivery_snapshot'
 export const PHASE_FIVE_MIGRATION = '20261226161500_enable_public_tables_rls'
 export const PHASE_SIX_MIGRATION = '20261226162000_revoke_public_table_privileges'
+export const PHASE_SEVEN_MIGRATION = '20261227110500_enforce_marketplace_grant_sod'
 
 export const EXPECTED_MIGRATION_NAMES = Object.freeze([
   '20261006200000_init',
@@ -64,9 +65,13 @@ export const PHASE_FIVE_MIGRATION_NAMES = Object.freeze([
   ...PHASE_FOUR_MIGRATION_NAMES,
   PHASE_FIVE_MIGRATION,
 ])
-export const CURRENT_MIGRATION_NAMES = Object.freeze([
+export const PHASE_SIX_MIGRATION_NAMES = Object.freeze([
   ...PHASE_FIVE_MIGRATION_NAMES,
   PHASE_SIX_MIGRATION,
+])
+export const CURRENT_MIGRATION_NAMES = Object.freeze([
+  ...PHASE_SIX_MIGRATION_NAMES,
+  PHASE_SEVEN_MIGRATION,
 ])
 
 export function resolveStagingTarget(rawUrl) {
@@ -102,6 +107,7 @@ export function validateMigrationNames(names) {
     && !matches(PHASE_THREE_MIGRATION_NAMES)
     && !matches(PHASE_FOUR_MIGRATION_NAMES)
     && !matches(PHASE_FIVE_MIGRATION_NAMES)
+    && !matches(PHASE_SIX_MIGRATION_NAMES)
     && !matches(CURRENT_MIGRATION_NAMES))
     || names[30] !== PHASE_ONE_CUTOFF
     || names[31] !== PHASE_TWO_FIRST) {
@@ -241,12 +247,12 @@ export function assertPhaseFiveComplete(rows, names = PHASE_FIVE_MIGRATION_NAMES
   assertExactNames(actual, expected, 'Phase 5 did not leave the expected migration sequence applied.')
 }
 
-export function assertPhaseSixMayRun(rows, names = CURRENT_MIGRATION_NAMES) {
+export function assertPhaseSixMayRun(rows, names = PHASE_SIX_MIGRATION_NAMES) {
   const applied = assertLedgerRowsAreClean(rows)
-  const precedingMigrations = names.slice(0, -1)
+  const precedingMigrations = names.slice(0, PHASE_FIVE_MIGRATION_NAMES.length)
   const actual = names.filter((name) => applied.has(name))
-  if (names.length !== PHASE_FIVE_MIGRATION_NAMES.length + 1
-    || names.at(-1) !== PHASE_SIX_MIGRATION
+  if (names.length < PHASE_SIX_MIGRATION_NAMES.length
+    || names[PHASE_FIVE_MIGRATION_NAMES.length] !== PHASE_SIX_MIGRATION
     || applied.size !== precedingMigrations.length) {
     throw new Error('Phase 6 requires exactly migrations 1–43 applied; stop for operator review.')
   }
@@ -257,15 +263,43 @@ export function assertPhaseSixMayRun(rows, names = CURRENT_MIGRATION_NAMES) {
   )
 }
 
-export function assertPhaseSixComplete(rows, names = CURRENT_MIGRATION_NAMES) {
+export function assertPhaseSixComplete(rows, names = PHASE_SIX_MIGRATION_NAMES) {
   const applied = assertLedgerRowsAreClean(rows)
   const actual = names.filter((name) => applied.has(name))
-  if (names.length !== PHASE_FIVE_MIGRATION_NAMES.length + 1
-    || names.at(-1) !== PHASE_SIX_MIGRATION
-    || applied.size !== names.length) {
+  const expected = names.slice(0, PHASE_SIX_MIGRATION_NAMES.length)
+  if (names.length < PHASE_SIX_MIGRATION_NAMES.length
+    || names[PHASE_FIVE_MIGRATION_NAMES.length] !== PHASE_SIX_MIGRATION
+    || applied.size !== expected.length) {
     throw new Error('Phase 6 did not leave all 44 migrations applied; inspect the ledger before retrying.')
   }
-  assertExactNames(actual, names, 'Phase 6 did not leave the expected migration sequence applied.')
+  assertExactNames(actual, expected, 'Phase 6 did not leave the expected migration sequence applied.')
+}
+
+export function assertPhaseSevenMayRun(rows, names = CURRENT_MIGRATION_NAMES) {
+  const applied = assertLedgerRowsAreClean(rows)
+  const precedingMigrations = names.slice(0, -1)
+  const actual = names.filter((name) => applied.has(name))
+  if (names.length !== PHASE_SIX_MIGRATION_NAMES.length + 1
+    || names.at(-1) !== PHASE_SEVEN_MIGRATION
+    || applied.size !== precedingMigrations.length) {
+    throw new Error('Phase 7 requires exactly migrations 1–44 applied; stop for operator review.')
+  }
+  assertExactNames(
+    actual,
+    precedingMigrations,
+    'Phase 7 requires the complete reviewed migration sequence 1–44 applied.',
+  )
+}
+
+export function assertPhaseSevenComplete(rows, names = CURRENT_MIGRATION_NAMES) {
+  const applied = assertLedgerRowsAreClean(rows)
+  const actual = names.filter((name) => applied.has(name))
+  if (names.length !== PHASE_SIX_MIGRATION_NAMES.length + 1
+    || names.at(-1) !== PHASE_SEVEN_MIGRATION
+    || applied.size !== names.length) {
+    throw new Error('Phase 7 did not leave all 45 migrations applied; inspect the ledger before retrying.')
+  }
+  assertExactNames(actual, names, 'Phase 7 did not leave the expected migration sequence applied.')
 }
 
 export async function runMigrationPhase({
@@ -332,8 +366,8 @@ export async function runMigrationPhase({
   }
 
   if (phase === 'phase6') {
-    if (names.length !== CURRENT_MIGRATION_NAMES.length
-      || names.at(-1) !== PHASE_SIX_MIGRATION) {
+    if (names.length < PHASE_SIX_MIGRATION_NAMES.length
+      || names[PHASE_FIVE_MIGRATION_NAMES.length] !== PHASE_SIX_MIGRATION) {
       throw new Error('Phase 6 only supports the reviewed public table privilege revocation migration.')
     }
     assertPhaseSixMayRun(ledger, names)
@@ -342,5 +376,16 @@ export async function runMigrationPhase({
     return { paused: false, appliedThrough: PHASE_SIX_MIGRATION }
   }
 
-  throw new Error('Choose phase1, phase2, phase3, phase4, phase5, or phase6.')
+  if (phase === 'phase7') {
+    if (names.length !== CURRENT_MIGRATION_NAMES.length
+      || names.at(-1) !== PHASE_SEVEN_MIGRATION) {
+      throw new Error('Phase 7 only supports the reviewed marketplace grant SoD migration.')
+    }
+    assertPhaseSevenMayRun(ledger, names)
+    await deploy([PHASE_SEVEN_MIGRATION])
+    assertPhaseSevenComplete(await readLedger(), names)
+    return { paused: false, appliedThrough: PHASE_SEVEN_MIGRATION }
+  }
+
+  throw new Error('Choose phase1, phase2, phase3, phase4, phase5, phase6, or phase7.')
 }

@@ -37,8 +37,5 @@ coverage/
 supabase/.temp/
 scripts/_tmp-*.mjs
 .env*
-env
-env.*
-*.download
 !.env.example
 !razorpay-webhook-relay/.env.example

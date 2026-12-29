@@ -7,7 +7,7 @@ import { createAuthMiddleware } from './auth.js'
 import { createSupplementaryAuthRouter } from './auth-routes.js'
 import { createAuthRouter } from './routes/auth.routes.js'
 
-const PREVIEW_PROJECT_REFERENCE = 'pivuggvhevmyyutifagx'
+const PREVIEW_PROJECT_REFERENCE = 'oyxcobiuevowdxjlqjsn'
 const PREVIEW_ADMIN_SETUP_TARGET = {
   nodeEnv: 'production',
   vercelEnv: 'preview',
